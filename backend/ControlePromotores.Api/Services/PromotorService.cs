@@ -60,8 +60,8 @@ namespace ControlePromotores.Api.Services
             if (await _context.Promotores.AnyAsync(p => p.CPF == cpfLimpo))
                 throw new InvalidOperationException("CPF ja cadastrado");
 
-            // Tipo é determinado APENAS por EmpresaId, ignorando request.Tipo
-            var tipo = request.EmpresaId > 0 ? "exclusivo" : "promotor";
+            // Tipo vem do formulario; EmpresaId define o destino do vinculo.
+            var tipo = NormalizarTipo(request.Tipo);
             var diasPermitidos = ConverterDiasPermitidos(request.DiasPermitidos);
 
             var promotor = new Promotor
@@ -102,6 +102,8 @@ namespace ControlePromotores.Api.Services
 
             if (promotor == null) throw new KeyNotFoundException("Promotor nao encontrado");
 
+            await using var transaction = await _context.Database.BeginTransactionAsync();
+
             Empresa? empresa = null;
             if (request.EmpresaId > 0)
             {
@@ -115,8 +117,9 @@ namespace ControlePromotores.Api.Services
             if (promotor.CPF != cpfLimpo && await _context.Promotores.AnyAsync(p => p.CPF == cpfLimpo))
                 throw new InvalidOperationException("CPF ja cadastrado");
 
-            // Tipo é determinado APENAS por EmpresaId, ignorando request.Tipo
-            var tipo = request.EmpresaId > 0 ? "exclusivo" : "promotor";
+            // Tipo vem do formulario; EmpresaId define o destino do vinculo.
+            var tipoAnterior = NormalizarTipo(promotor.Tipo);
+            var tipo = NormalizarTipo(request.Tipo);
             var diasPermitidos = ConverterDiasPermitidos(request.DiasPermitidos);
 
             promotor.Nome = request.Nome;
@@ -135,11 +138,19 @@ namespace ControlePromotores.Api.Services
             {
                 promotor.EmpresaExclusivaId = null;
                 if (request.EmpresaId > 0)
-                    GarantirVinculo(promotor, request.EmpresaId.Value, diasPermitidos);
+                {
+                    var vinculoExiste = await _context.PromotoresEmpresas
+                        .AnyAsync(pe => pe.PromotorId == promotor.Id && pe.EmpresaId == request.EmpresaId.Value);
+
+                    if (!vinculoExiste && tipoAnterior == "exclusivo")
+                        await _context.SaveChangesAsync();
+
+                    await GarantirVinculoAsync(promotor, request.EmpresaId.Value, diasPermitidos);
+                }
             }
 
-            _context.Promotores.Update(promotor);
             await _context.SaveChangesAsync();
+            await transaction.CommitAsync();
 
             if (empresa != null && promotor.EmpresaExclusivaId == empresa.Id)
                 promotor.EmpresaExclusiva = empresa;
@@ -165,7 +176,7 @@ namespace ControlePromotores.Api.Services
 
         private static string NormalizarTipo(string? tipo)
         {
-            return string.Equals(tipo?.Trim(), "exclusivo", StringComparison.OrdinalIgnoreCase)
+            return tipo?.Trim().Contains("exclusivo", StringComparison.OrdinalIgnoreCase) == true
                 ? "exclusivo"
                 : "promotor";
         }
@@ -182,19 +193,26 @@ namespace ControlePromotores.Api.Services
             return (byte)bitmask;
         }
 
-        private static void GarantirVinculo(Promotor promotor, int empresaId, byte diasPermitidos)
+        private async Task GarantirVinculoAsync(Promotor promotor, int empresaId, byte diasPermitidos)
         {
             var vinculo = promotor.PromotorEmpresas
-                .FirstOrDefault(pe => pe.EmpresaId == empresaId);
+                .FirstOrDefault(pe => pe.EmpresaId == empresaId)
+                ?? await _context.PromotoresEmpresas
+                    .FirstOrDefaultAsync(pe => pe.PromotorId == promotor.Id && pe.EmpresaId == empresaId);
 
             if (vinculo == null)
             {
-                promotor.PromotorEmpresas.Add(new PromotorEmpresa
+                var novoVinculo = new PromotorEmpresa
                 {
+                    PromotorId = promotor.Id,
+                    Promotor = promotor,
                     EmpresaId = empresaId,
+                    Empresa = null!,
                     DiasPermitidos = diasPermitidos,
                     Ativo = true
-                });
+                };
+
+                _context.PromotoresEmpresas.Add(novoVinculo);
                 return;
             }
 

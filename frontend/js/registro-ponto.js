@@ -79,6 +79,13 @@ document.addEventListener('DOMContentLoaded', async function() {
     if (btnEntrada) {
         btnEntrada.addEventListener('click', handleRegistrarEntrada);
     }
+
+    const btnHistorico = document.getElementById('btnHistorico');
+    if (btnHistorico) {
+        btnHistorico.addEventListener('click', () => {
+            window.location.href = 'Relatorios.html';
+        });
+    }
 });
 
 async function carregarPromotoresSelect() {
@@ -126,7 +133,7 @@ async function handleRegistrarEntrada() {
         await carregarRegistrosAbertos();
     } catch (error) {
         console.error('Erro ao registrar entrada:', error);
-        alert('Erro ao registrar entrada');
+        alert(error.message || 'Erro ao registrar entrada');
     }
 }
 
@@ -198,7 +205,7 @@ async function handleSaida(promotorId, empresaId) {
         await carregarRegistrosAbertos();
     } catch (error) {
         console.error('Erro ao registrar saída:', error);
-        alert('Erro ao registrar saída');
+        alert(error.message || 'Erro ao registrar saída');
     }
 }
 

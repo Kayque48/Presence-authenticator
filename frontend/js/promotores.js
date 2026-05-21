@@ -54,12 +54,6 @@ function normalizarBusca(valor) {
         .trim();
 }
 
-function aplicarMascaraCEP(valor) {
-    const digits = somenteDigitos(valor, 8);
-    if (digits.length <= 5) return digits;
-    return `${digits.slice(0, 5)}-${digits.slice(5)}`;
-}
-
 function aplicarMascaraTelefone(valor) {
     const digits = somenteDigitos(valor, 11);
 
@@ -75,10 +69,6 @@ function aplicarMascaraTelefone(valor) {
 
 function normalizarEmail(valor) {
     return String(valor || '').trim().replace(/\s+/g, '').slice(0, 150);
-}
-
-function normalizarUF(valor) {
-    return String(valor || '').replace(/[^A-Za-z]/g, '').slice(0, 2).toUpperCase();
 }
 
 function feedbackAnchor(input) {
@@ -122,22 +112,6 @@ function marcarCampoInvalido(input, mensagem) {
     input.classList.remove('sucesso');
     input.classList.add('erro');
     input.setCustomValidity(mensagem);
-
-    const feedback = getFeedbackElement(input);
-    if (feedback) {
-        feedback.textContent = mensagem;
-        feedback.classList.remove('d-none');
-    }
-
-    return false;
-}
-
-function marcarCampoAviso(input, mensagem) {
-    if (!input) return false;
-
-    input.classList.remove('sucesso');
-    input.classList.add('erro');
-    input.setCustomValidity('');
 
     const feedback = getFeedbackElement(input);
     if (feedback) {
@@ -196,50 +170,16 @@ function validarTelefoneInput(input, obrigatorio = false) {
         : marcarCampoInvalido(input, 'Informe DDD e numero do telefone.');
 }
 
-function validarCepInput(input) {
-    if (!input) return true;
-
-    const digits = somenteDigitos(input.value, 8);
-    input.value = aplicarMascaraCEP(digits);
-
-    if (!digits) {
-        limparFeedback(input);
-        return true;
-    }
-
-    return digits.length === 8
-        ? marcarCampoValido(input)
-        : marcarCampoAviso(input, 'CEP deve ter 8 digitos.');
-}
-
 function configurarMascarasPromotor() {
     const cpfInput = document.getElementById('cpf');
-    const cepInput = document.getElementById('cepPromotor');
     const telefoneInput = document.getElementById('telefone');
     const emailInput = document.getElementById('email');
-    const numeroInput = document.getElementById('numeroPromotor');
-    const estadoInput = document.getElementById('estadoPromotor');
-    const btnBuscarCep = document.getElementById('btnBuscarCepPromotor');
 
     cpfInput?.addEventListener('input', () => {
         cpfInput.value = aplicarMascaraCPF(cpfInput.value);
         limparFeedback(cpfInput);
     });
     cpfInput?.addEventListener('blur', () => validarCPFInput(cpfInput));
-
-    cepInput?.addEventListener('input', () => {
-        cepInput.value = aplicarMascaraCEP(cepInput.value);
-        limparFeedback(cepInput);
-    });
-    cepInput?.addEventListener('blur', () => {
-        const digits = somenteDigitos(cepInput.value, 8);
-        if (!digits) {
-            limparFeedback(cepInput);
-            return;
-        }
-        if (validarCepInput(cepInput)) buscarCepPromotor();
-    });
-    btnBuscarCep?.addEventListener('click', buscarCepPromotor);
 
     telefoneInput?.addEventListener('input', () => {
         telefoneInput.value = aplicarMascaraTelefone(telefoneInput.value);
@@ -252,14 +192,6 @@ function configurarMascarasPromotor() {
         limparFeedback(emailInput);
     });
     emailInput?.addEventListener('blur', () => validarEmailInput(emailInput, false));
-
-    numeroInput?.addEventListener('input', () => {
-        numeroInput.value = somenteDigitos(numeroInput.value, 6);
-    });
-
-    estadoInput?.addEventListener('input', () => {
-        estadoInput.value = normalizarUF(estadoInput.value);
-    });
 }
 
 async function carregarEmpresasSelectPromotor() {
@@ -401,7 +333,7 @@ function preencherFormularioPromotor(promotor) {
     document.getElementById('email').value = normalizarEmail(promotor.email || '');
     setDiasPermitidosSelecionados(promotor.diasPermitidos);
 
-    ['cpf', 'telefone', 'email', 'cepPromotor'].forEach(id => {
+    ['cpf', 'telefone', 'email'].forEach(id => {
         limparFeedback(document.getElementById(id));
     });
 }
@@ -496,7 +428,7 @@ function limparFormularioPromotor() {
     document.getElementById('categoria').value = 'Promotor';
     setDiasPermitidosSelecionados(['segunda', 'ter\u00e7a', 'quarta', 'quinta', 'sexta']);
     setModoFormularioPromotor(false);
-    ['cpf', 'telefone', 'email', 'cepPromotor'].forEach(id => {
+    ['cpf', 'telefone', 'email'].forEach(id => {
         limparFeedback(document.getElementById(id));
     });
 }
@@ -531,83 +463,6 @@ async function deletarPromotor(id) {
     }
 }
 
-function buscarCepPromotor() {
-    const cepInput = document.getElementById('cepPromotor');
-    const logradouro = document.getElementById('logradouroPromotor');
-    const cidade = document.getElementById('cidadePromotor');
-    const estado = document.getElementById('estadoPromotor');
-    
-    if (!cepInput) return;
-
-    const cep = somenteDigitos(cepInput.value, 8);
-    cepInput.value = aplicarMascaraCEP(cep);
-
-    limparFeedback(cepInput);
-
-    if (!cep) {
-        return;
-    }
-
-    if (cep.length !== 8) {
-        marcarCampoAviso(cepInput, 'CEP deve ter 8 digitos.');
-        return;
-    }
-
-    marcarCampoValido(cepInput);
-    logradouro?.classList.add('loading');
-    if (logradouro) logradouro.value = 'Buscando...';
-
-    fetch(`https://viacep.com.br/ws/${cep}/json/`)
-        .then(res => res.json())
-        .then(data => {
-            logradouro?.classList.remove('loading');
-
-            if (data.erro) {
-                marcarCampoAviso(cepInput, 'CEP nao encontrado. Voce pode preencher o endereco manualmente.');
-                if (logradouro) logradouro.value = '';
-                return;
-            }
-
-            if (logradouro && data.logradouro) logradouro.value = data.logradouro;
-            if (cidade && data.localidade) cidade.value = data.localidade;
-            if (estado && data.uf) estado.value = data.uf;
-            marcarCampoValido(cepInput);
-        })
-        .catch(() => {
-            logradouro?.classList.remove('loading');
-            if (logradouro) logradouro.value = '';
-            marcarCampoAviso(cepInput, 'Nao foi possivel buscar o CEP. Preencha o endereco manualmente.');
-        });
-}
-
-function validarCPF(cpf) {
-    cpf = cpf.replace(/[^\d]+/g, '');
-
-    if (cpf.length !== 11) return false;
-    if (/^(\d)\1+$/.test(cpf)) return false;
-
-    let soma = 0, resto;
-
-    for (let i = 1; i <= 9; i++) {
-        soma += parseInt(cpf.substring(i - 1, i)) * (11 - i);
-    }
-
-    resto = (soma * 10) % 11;
-    if (resto === 10 || resto === 11) resto = 0;
-    if (resto !== parseInt(cpf.substring(9, 10))) return false;
-
-    soma = 0;
-    for (let i = 1; i <= 10; i++) {
-        soma += parseInt(cpf.substring(i - 1, i)) * (12 - i);
-    }
-
-    resto = (soma * 10) % 11;
-    if (resto === 10 || resto === 11) resto = 0;
-    if (resto !== parseInt(cpf.substring(10, 11))) return false;
-
-    return true;
-}
-
 function aplicarMascaraCPF(valor) {
     valor = somenteDigitos(valor, 11);
 
@@ -621,17 +476,16 @@ function aplicarMascaraCPF(valor) {
 function validarCPFInput(input) {
     if (!input) return true;
 
-    const cpf = input.value;
-    const cpfDigits = somenteDigitos(cpf, 11);
-    input.value = aplicarMascaraCPF(cpf);
+    const cpfDigits = somenteDigitos(input.value, 11);
+    input.value = aplicarMascaraCPF(cpfDigits);
 
     if (!cpfDigits) {
         return marcarCampoInvalido(input, 'Informe o CPF.');
     }
 
-    return validarCPF(input.value)
+    return cpfDigits.length === 11
         ? marcarCampoValido(input)
-        : marcarCampoInvalido(input, 'CPF deve estar no formato 000.000.000-00 e ser valido.');
+        : marcarCampoInvalido(input, 'CPF deve ter 11 digitos numericos.');
 }
 
 async function handleSalvarPromotor(e) {

@@ -8,6 +8,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     document.getElementById('btnGerar')?.addEventListener('click', gerarRelatorio);
     document.getElementById('btnAtualizar')?.addEventListener('click', gerarRelatorio);
+    document.getElementById('btnLimpar')?.addEventListener('click', limparFiltrosRelatorio);
 });
 
 async function carregarEmpresasFiltro() {
@@ -61,6 +62,14 @@ async function gerarRelatorio() {
     }
 }
 
+function limparFiltrosRelatorio() {
+    document.getElementById('busca').value = '';
+    document.getElementById('dataInicio').value = '';
+    document.getElementById('dataFim').value = '';
+    document.getElementById('empresaFiltro').value = '';
+    gerarRelatorio();
+}
+
 function filtrarRegistrosPorBusca(registros, busca) {
     if (!busca) return registros;
 
@@ -90,8 +99,8 @@ function exibirRelatorio(relatorio) {
             <td>${formatarHora(registro.entrada)}</td>
             <td>${registro.saida ? formatarHora(registro.saida) : '-'}</td>
             <td>${formatarDuracao(registro.duracaoMinutos)}</td>
-            <td>-</td>
-            <td>-</td>
+            <td>${formatarDiaCorreto(registro)}</td>
+            <td>${formatarDiasPermitidos(registro.diasPermitidos)}</td>
         `;
 
         tbody.appendChild(row);
@@ -162,6 +171,20 @@ function formatarDuracao(minutos) {
     const horas = Math.floor(minutos / 60);
     const mins = minutos % 60;
     return `${horas}h ${mins}m`;
+}
+
+function formatarDiaCorreto(registro) {
+    if (registro.diaCorreto === true) return 'Sim';
+    if (registro.diaCorreto === false) return 'Nao';
+    return '-';
+}
+
+function formatarDiasPermitidos(diasPermitidos) {
+    if (Array.isArray(diasPermitidos) && diasPermitidos.length > 0) {
+        return diasPermitidos.join(', ');
+    }
+
+    return '-';
 }
 
 function mostrarErro(mensagem) {

@@ -313,6 +313,39 @@ function montarEnderecoConsolidado() {
         .join(', ');
 }
 
+function dividirEnderecoConsolidado(endereco) {
+    const partes = String(endereco || '')
+        .split(',')
+        .map(parte => parte.trim())
+        .filter(Boolean);
+
+    if (partes.length < 4) {
+        return {
+            logradouro: String(endereco || '').trim(),
+            numero: '',
+            cidade: '',
+            estado: '',
+            complemento: ''
+        };
+    }
+
+    return {
+        logradouro: partes[0] || '',
+        numero: partes[1] || '',
+        cidade: partes[2] || '',
+        estado: normalizarUF(partes[3] || ''),
+        complemento: partes.slice(4).join(', ')
+    };
+}
+
+function setModoFormularioEmpresa(editando) {
+    const titulo = document.querySelector('#formEmpresa')?.closest('.card-body')?.querySelector('.card-title');
+    const btnSalvar = document.getElementById('btnSalvarEmpresa');
+
+    if (titulo) titulo.textContent = editando ? 'Editar Empresa' : 'Nova Empresa';
+    if (btnSalvar) btnSalvar.textContent = editando ? 'Salvar alterações' : 'Salvar';
+}
+
 function renderizarEmpresas() {
     const tbody = document.getElementById('tbodyEmpresas');
     if (!tbody) return;
@@ -377,7 +410,7 @@ function renderizarEmpresas() {
 async function handleSalvarEmpresa(e) {
     e.preventDefault();
     
-    const id = document.getElementById('empresaId').value;
+    const id = document.getElementById('empresaId').value.trim();
     const cnpjInput = document.getElementById('cnpj');
     const telefoneInput = document.getElementById('telefoneEmpresa');
     const emailInput = document.getElementById('emailEmpresa');
@@ -430,6 +463,7 @@ async function handleSalvarEmpresa(e) {
 function limparFormulario() {
     document.getElementById('formEmpresa').reset();
     document.getElementById('empresaId').value = '';
+    setModoFormularioEmpresa(false);
     ['cnpj', 'telefoneEmpresa', 'emailEmpresa', 'cepEmpresa'].forEach(id => {
         limparFeedback(document.getElementById(id));
     });
@@ -438,17 +472,21 @@ function limparFormulario() {
 async function editarEmpresa(id) {
     try {
         const empresa = await getEmpresa(id);
+        const endereco = dividirEnderecoConsolidado(empresa.endereco);
+
         document.getElementById('empresaId').value = empresa.id;
         document.getElementById('cnpj').value = aplicarMascaraCNPJ(empresa.cnpj);
         document.getElementById('razaoSocial').value = empresa.razaoSocial;
         document.getElementById('nomeFantasia').value = empresa.nomeFantasia || '';
         document.getElementById('telefoneEmpresa').value = aplicarMascaraTelefone(empresa.telefone || '');
         document.getElementById('emailEmpresa').value = normalizarEmail(empresa.email || '');
-        document.getElementById('logradouroEmpresa').value = empresa.endereco || '';
-        document.getElementById('numeroEmpresa').value = '';
-        document.getElementById('cidadeEmpresa').value = '';
-        document.getElementById('estadoEmpresa').value = '';
-        document.getElementById('complementoEmpresa').value = '';
+        document.getElementById('cepEmpresa').value = '';
+        document.getElementById('logradouroEmpresa').value = endereco.logradouro;
+        document.getElementById('numeroEmpresa').value = endereco.numero;
+        document.getElementById('cidadeEmpresa').value = endereco.cidade;
+        document.getElementById('estadoEmpresa').value = endereco.estado;
+        document.getElementById('complementoEmpresa').value = endereco.complemento;
+        setModoFormularioEmpresa(true);
         ['cnpj', 'telefoneEmpresa', 'emailEmpresa', 'cepEmpresa'].forEach(inputId => {
             limparFeedback(document.getElementById(inputId));
         });

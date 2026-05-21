@@ -150,24 +150,23 @@ CREATE TRIGGER trg_impede_entrada_duplicada
 BEFORE INSERT ON registros
 FOR EACH ROW
 BEGIN
-  DECLARE entrada_aberta INT;
-
   IF NEW.tipo = 'entrada' THEN
-    SELECT COUNT(*) INTO entrada_aberta
-    FROM registros
-    WHERE promotor_id = NEW.promotor_id
-      AND empresa_id  = NEW.empresa_id
-      AND tipo        = 'entrada'
-      AND DATE(data_hora) = DATE(NEW.data_hora)
-      AND id NOT IN (
-        SELECT r2.id FROM registros r2
-        WHERE r2.promotor_id = NEW.promotor_id
-          AND r2.empresa_id  = NEW.empresa_id
-          AND r2.tipo        = 'saida'
-          AND DATE(r2.data_hora) = DATE(NEW.data_hora)
-      );
-
-    IF entrada_aberta > 0 THEN
+    IF EXISTS (
+      SELECT 1
+      FROM registros entrada
+      WHERE entrada.promotor_id = NEW.promotor_id
+        AND entrada.empresa_id  = NEW.empresa_id
+        AND entrada.tipo        = 'entrada'
+        AND DATE(entrada.data_hora) = DATE(NEW.data_hora)
+        AND NOT EXISTS (
+          SELECT 1
+          FROM registros saida
+          WHERE saida.promotor_id = entrada.promotor_id
+            AND saida.empresa_id  = entrada.empresa_id
+            AND saida.tipo        = 'saida'
+            AND saida.data_hora > entrada.data_hora
+        )
+    ) THEN
       SIGNAL SQLSTATE '45000'
         SET MESSAGE_TEXT = 'Já existe uma entrada em aberto para este promotor hoje.';
     END IF;

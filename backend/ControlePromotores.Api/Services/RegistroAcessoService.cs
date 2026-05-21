@@ -41,7 +41,7 @@ namespace ControlePromotores.Api.Services
                 throw new KeyNotFoundException("Usuário não encontrado.");
 
             var hoje = DateTime.UtcNow;
-            await ValidarVinculoEDiasPermitidosAsync(promotor, empresaId, hoje.DayOfWeek);
+            await ValidarVinculoEDiasPermitidosAsync(promotor, empresaId, hoje.DayOfWeek, "Entrada");
 
             var hojeData = hoje.Date;
 
@@ -94,7 +94,7 @@ namespace ControlePromotores.Api.Services
 
             // Validar vínculo e dias permitidos antes de registrar saída
             var hoje = DateTime.UtcNow;
-            await ValidarVinculoEDiasPermitidosAsync(promotor, empresaId, hoje.DayOfWeek);
+            await ValidarVinculoEDiasPermitidosAsync(promotor, empresaId, hoje.DayOfWeek, "Saída");
 
             var hojeData = hoje.Date;
 
@@ -234,7 +234,7 @@ namespace ControlePromotores.Api.Services
             return MapearParaResponse(registro);
         }
 
-        private async Task ValidarVinculoEDiasPermitidosAsync(Promotor promotor, int empresaId, DayOfWeek diaSemana)
+        private async Task ValidarVinculoEDiasPermitidosAsync(Promotor promotor, int empresaId, DayOfWeek diaSemana, string operacao)
         {
             if (string.Equals(promotor.Tipo, "exclusivo", StringComparison.OrdinalIgnoreCase))
             {
@@ -254,7 +254,7 @@ namespace ControlePromotores.Api.Services
                 throw new InvalidOperationException("Vinculo do promotor com esta empresa esta inativo.");
 
             if (!DiasPermitidosHelper.IsDiaPermitido(vinculo.DiasPermitidos, diaSemana))
-                throw new InvalidOperationException("Promotor nao tem autorizacao para trabalhar neste dia.");
+                throw new InvalidOperationException($"{operacao} não permitida para este dia da semana.");
         }
 
         private RegistroResponse MapearParaResponse(Registro registro)

@@ -21,6 +21,20 @@ function getAuthHeaders() {
     return headers;
 }
 
+async function getApiErrorMessage(response, fallback) {
+    try {
+        const error = await response.json();
+        return error.details || error.message || fallback;
+    } catch {
+        try {
+            const text = await response.text();
+            return text || fallback;
+        } catch {
+            return fallback;
+        }
+    }
+}
+
 // Função genérica para fazer requisições GET
 async function apiGet(endpoint) {
     try {
@@ -61,8 +75,7 @@ async function apiPost(endpoint, data) {
         }
         
         if (!response.ok) {
-            const error = await response.json();
-            throw new Error(error.message || `Erro na requisição: ${response.status}`);
+            throw new Error(await getApiErrorMessage(response, `Erro na requisição: ${response.status}`));
         }
         
         return await response.json();
@@ -86,8 +99,7 @@ async function apiPostBlob(endpoint, data) {
         }
 
         if (!response.ok) {
-            const error = await response.json();
-            throw new Error(error.message || `Erro na requisição: ${response.status}`);
+            throw new Error(await getApiErrorMessage(response, `Erro na requisição: ${response.status}`));
         }
 
         return await response.blob();
@@ -112,7 +124,7 @@ async function apiPut(endpoint, data) {
         }
         
         if (!response.ok) {
-            throw new Error(`Erro na requisição: ${response.status}`);
+            throw new Error(await getApiErrorMessage(response, `Erro na requisição: ${response.status}`));
         }
         
         return await response.json();

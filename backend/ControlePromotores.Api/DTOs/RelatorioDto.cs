@@ -16,6 +16,8 @@ namespace ControlePromotores.Api.DTOs
         public DateTime Entrada { get; set; }
         public DateTime? Saida { get; set; }
         public int? DuracaoMinutos { get; set; }
+        public string[]? DiasPermitidos { get; set; }
+        public bool? DiaCorreto { get; set; }
     }
 
     public class RelatorioCsvResponse

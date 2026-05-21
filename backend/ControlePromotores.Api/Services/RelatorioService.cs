@@ -2,6 +2,8 @@ using Microsoft.EntityFrameworkCore;
 using System.Text;
 using ControlePromotores.Api.BD;
 using ControlePromotores.Api.DTOs;
+using ControlePromotores.Api.Models;
+using ControlePromotores.Api.Utils;
 
 namespace ControlePromotores.Api.Services
 {
@@ -25,6 +27,7 @@ namespace ControlePromotores.Api.Services
             // Relaciona Promotor e Empresa para dados de nome/empresa no relatório.
             var query = _context.Registros
                 .Include(r => r.Promotor)
+                    .ThenInclude(p => p.PromotorEmpresas)
                 .Include(r => r.Empresa)
                 .Where(r => r.DataHora >= filtro.DataInicio && r.DataHora <= filtro.DataFim && r.Tipo == "entrada");
 
@@ -48,7 +51,9 @@ namespace ControlePromotores.Api.Services
                 EmpresaNome = r.Empresa.NomeFantasia ?? r.Empresa.RazaoSocial,
                 Entrada = r.DataHora,
                 Saida = null, // TODO: Implementar lógica para encontrar saída correspondente
-                DuracaoMinutos = null
+                DuracaoMinutos = null,
+                DiasPermitidos = ObterDiasPermitidos(r.Promotor, r.EmpresaId).Dias,
+                DiaCorreto = CalcularDiaCorreto(r.Promotor, r.EmpresaId, r.DataHora.DayOfWeek)
             }).ToList();
 
             var totalMinutos = registros.Where(r => r.PermanenciaMin.HasValue).Sum(r => r.PermanenciaMin) ?? 0;
@@ -106,6 +111,29 @@ namespace ControlePromotores.Api.Services
             sb.AppendLine($"Empresas Únicas,{relatorio.EmpresasUnicos}");
 
             return sb.ToString();
+        }
+
+        private static bool CalcularDiaCorreto(Promotor promotor, int empresaId, DayOfWeek diaSemana)
+        {
+            var diasPermitidos = ObterDiasPermitidos(promotor, empresaId);
+
+            return diasPermitidos.SemRestricao ||
+                (diasPermitidos.Bitmask.HasValue &&
+                 DiasPermitidosHelper.IsDiaPermitido(diasPermitidos.Bitmask.Value, diaSemana));
+        }
+
+        private static (string[] Dias, int? Bitmask, bool SemRestricao) ObterDiasPermitidos(Promotor promotor, int empresaId)
+        {
+            if (string.Equals(promotor.Tipo, "exclusivo", StringComparison.OrdinalIgnoreCase))
+                return (new[] { "Sem restrição" }, null, true);
+
+            var vinculo = promotor.PromotorEmpresas
+                .FirstOrDefault(pe => pe.EmpresaId == empresaId && pe.Ativo);
+
+            if (vinculo == null)
+                return (Array.Empty<string>(), null, false);
+
+            return (DiasPermitidosHelper.BitmaskParaDiaArray(vinculo.DiasPermitidos), vinculo.DiasPermitidos, false);
         }
     }
 }
