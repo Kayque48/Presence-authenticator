@@ -86,21 +86,24 @@
                 </div>
             </div>
 
-            <!-- [TEMPORARIAMENTE DESATIVADO] Seção de Gráficos - causa crescimento infinito do canvas/browser freeze
             <div class="row g-3 mb-4">
                 <div class="col-lg-6">
                     <div class="card h-100">
                         <div class="card-body">
                             <h6 class="card-title">Visitas por Dia da Semana</h6>
-                            <canvas id="graficoFrequencia" height="180"></canvas>
+                            <div class="chart-container">
+                                <canvas id="graficoFrequencia"></canvas>
+                            </div>
                         </div>
                     </div>
                 </div>
                 <div class="col-lg-6">
                     <div class="card h-100">
                         <div class="card-body">
-                            <h6 class="card-title">Duração Média por Promotor (horas)</h6>
-                            <canvas id="graficoTempo" height="180"></canvas>
+                            <h6 class="card-title">Duração Média por Promotor (min)</h6>
+                            <div class="chart-container">
+                                <canvas id="graficoTempo"></canvas>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -111,7 +114,9 @@
                     <div class="card h-100">
                         <div class="card-body">
                             <h6 class="card-title">Distribuição por Empresa</h6>
-                            <canvas id="graficoEmpresas" height="180"></canvas>
+                            <div class="chart-container">
+                                <canvas id="graficoEmpresas"></canvas>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -124,7 +129,6 @@
                     </div>
                 </div>
             </div>
-            -->
         </main>
     </div>
 

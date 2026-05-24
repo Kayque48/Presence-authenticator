@@ -180,14 +180,47 @@ canvas {
     background: transparent !important;
 }
 
+.chart-container {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    height: 260px;
+    max-height: 260px;
+    min-height: 220px;
+    overflow: hidden;
+}
+
+.chart-container canvas {
+    display: block;
+    width: 100% !important;
+    height: 100% !important;
+    max-height: 260px;
+}
+
 #rankingEmpresas {
     min-height: 220px;
+    max-height: 260px;
+    overflow-y: auto;
+    position: relative;
+    z-index: 1;
 }
 
 #rankingEmpresas li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
     color: #e9f2ff;
     padding: 0.95rem 0;
     border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+#rankingEmpresas li span {
+    flex: 1;
+}
+
+#rankingEmpresas li strong {
+    color: #ffffff;
 }
 
 #rankingEmpresas li:last-child {
