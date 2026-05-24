@@ -38,7 +38,13 @@ document.addEventListener('DOMContentLoaded', async function() {
         filtroPromotor.addEventListener('input', renderizarPromotores);
     }
 
+    const categoriaSelect = document.getElementById('categoria');
+    if (categoriaSelect) {
+        categoriaSelect.addEventListener('change', atualizarEstadoDiasPermitidos);
+    }
+
     configurarMascarasPromotor();
+    atualizarEstadoDiasPermitidos();
 });
 
 function somenteDigitos(valor, limite) {
@@ -239,6 +245,8 @@ function normalizarDiaPermitido(dia) {
 }
 
 function getDiasPermitidosSelecionados() {
+    if (getTipoSelecionado() === 'exclusivo') return [];
+
     return Array.from(document.querySelectorAll('input[name="diasSemana"]:checked'))
         .map(input => normalizarDiaPermitido(input.value))
         .filter(Boolean);
@@ -255,6 +263,19 @@ function setDiasPermitidosSelecionados(diasPermitidos) {
 function getTipoSelecionado() {
     const categoria = document.getElementById('categoria')?.value || '';
     return categoria.toLowerCase().includes('exclusivo') ? 'exclusivo' : 'promotor';
+}
+
+function atualizarEstadoDiasPermitidos() {
+    const exclusivo = getTipoSelecionado() === 'exclusivo';
+    const opcoesDias = document.getElementById('diasPermitidosOpcoes');
+    const mensagemDias = document.getElementById('diasPermitidosMensagem');
+
+    opcoesDias?.classList.toggle('d-none', exclusivo);
+    mensagemDias?.classList.toggle('d-none', !exclusivo);
+
+    document.querySelectorAll('input[name="diasSemana"]').forEach(input => {
+        input.disabled = exclusivo;
+    });
 }
 
 function isPromotorExclusivo(promotor) {
@@ -332,6 +353,7 @@ function preencherFormularioPromotor(promotor) {
     document.getElementById('telefone').value = aplicarMascaraTelefone(promotor.telefone || '');
     document.getElementById('email').value = normalizarEmail(promotor.email || '');
     setDiasPermitidosSelecionados(promotor.diasPermitidos);
+    atualizarEstadoDiasPermitidos();
 
     ['cpf', 'telefone', 'email'].forEach(id => {
         limparFeedback(document.getElementById(id));
@@ -409,7 +431,7 @@ function renderizarPromotores() {
                         <small><strong>Email:</strong> ${promotor.email || '-'}</small><br/>
                         <small><strong>Tipo:</strong> ${formatarTipoPromotor(promotor.tipo)}</small><br/>
                         <small><strong>Empresa:</strong> ${formatarEmpresasPromotor(promotor)}</small><br/>
-                        <small><strong>Dias:</strong> ${formatarDiasPermitidos(promotor.diasPermitidos)}</small>
+                        <small><strong>Dias:</strong> ${isPromotorExclusivo(promotor) ? 'Sem restrição' : formatarDiasPermitidos(promotor.diasPermitidos)}</small>
                     </p>
                     <div class="d-flex gap-2">
                         <button class="btn btn-sm btn-edit" onclick="editarPromotor(${promotor.id})">Editar</button>
@@ -428,6 +450,7 @@ function limparFormularioPromotor() {
     document.getElementById('categoria').value = 'Promotor';
     setDiasPermitidosSelecionados(['segunda', 'ter\u00e7a', 'quarta', 'quinta', 'sexta']);
     setModoFormularioPromotor(false);
+    atualizarEstadoDiasPermitidos();
     ['cpf', 'telefone', 'email'].forEach(id => {
         limparFeedback(document.getElementById(id));
     });

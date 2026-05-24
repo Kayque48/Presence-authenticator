@@ -100,9 +100,9 @@
                                         <input type="email" class="form-control" id="email" placeholder="nome@email.com" maxlength="150" autocomplete="email">
                                     </div>
                                 </div>
-                                <div class="mb-3 mt-3">
+                                <div class="mb-3 mt-3" id="diasPermitidosCampo">
                                     <label class="form-label">Dias permitidos</label>
-                                    <div class="d-flex flex-wrap gap-2">
+                                    <div class="d-flex flex-wrap gap-2" id="diasPermitidosOpcoes">
                                         <div class="form-check">
                                             <input class="form-check-input" type="checkbox" value="Sunday" id="diaDomingo" name="diasSemana">
                                             <label class="form-check-label" for="diaDomingo">Domingo</label>
@@ -132,6 +132,9 @@
                                             <label class="form-check-label" for="diaSabado">Sábado</label>
                                         </div>
                                         
+                                    </div>
+                                    <div id="diasPermitidosMensagem" class="alert alert-info d-none mb-0" role="status">
+                                        Promotor exclusivo não possui restrição de dias.
                                     </div>
                                 </div>
                                 <div class="mt-3">
