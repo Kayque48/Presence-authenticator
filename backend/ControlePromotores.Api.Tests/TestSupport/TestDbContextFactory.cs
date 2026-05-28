@@ -18,21 +18,31 @@ public static class TestDbContextFactory
         var context = new PromotoresContext(options);
         context.Database.EnsureCreated();
 
-        return new TestDbContextScope(context, connection);
+        return new TestDbContextScope(context, connection, options);
     }
 }
 
 public sealed class TestDbContextScope : IDisposable
 {
     private readonly SqliteConnection _connection;
+    private readonly DbContextOptions<PromotoresContext> _options;
 
-    public TestDbContextScope(PromotoresContext context, SqliteConnection connection)
+    public TestDbContextScope(
+        PromotoresContext context,
+        SqliteConnection connection,
+        DbContextOptions<PromotoresContext> options)
     {
         Context = context;
         _connection = connection;
+        _options = options;
     }
 
     public PromotoresContext Context { get; }
+
+    public PromotoresContext CreateContext()
+    {
+        return new PromotoresContext(_options);
+    }
 
     public void Dispose()
     {

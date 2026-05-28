@@ -129,7 +129,7 @@ async function exportarArquivo() {
         const url = URL.createObjectURL(blob);
         const link = document.createElement('a');
         link.href = url;
-        link.download = 'relatorio.csv';
+        link.download = montarNomeArquivoCSV(filtros);
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
@@ -138,6 +138,46 @@ async function exportarArquivo() {
         console.error('Erro ao exportar:', error);
         alert('Erro ao exportar CSV');
     }
+}
+
+function montarNomeArquivoCSV(filtros) {
+    const dataInicio = document.getElementById('dataInicio').value;
+    const dataFim = document.getElementById('dataFim').value;
+    const inicioArquivo = dataInicio || formatarDataArquivo(filtros.dataInicio) || 'inicio';
+    const fimArquivo = dataFim || formatarDataArquivo(filtros.dataFim) || 'hoje';
+    const partes = ['relatorio-acessos'];
+
+    partes.push(`${inicioArquivo}_${fimArquivo}`);
+
+    if (filtros.empresaId) {
+        partes.push(`empresa-${normalizarNomeArquivo(obterTextoSelecionado('empresaFiltro'))}`);
+    }
+
+    if (filtros.promotorId) {
+        partes.push(`promotor-${normalizarNomeArquivo(obterTextoSelecionado('promotorFiltro'))}`);
+    }
+
+    return `${partes.join('_')}.csv`;
+}
+
+function obterTextoSelecionado(id) {
+    const select = document.getElementById(id);
+    return select?.selectedOptions?.[0]?.textContent || '';
+}
+
+function formatarDataArquivo(data) {
+    const dataObj = new Date(data);
+    return Number.isNaN(dataObj.getTime()) ? '' : dataObj.toISOString().slice(0, 10);
+}
+
+function normalizarNomeArquivo(valor) {
+    return String(valor || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-zA-Z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '')
+        .toLowerCase()
+        .slice(0, 50) || 'filtro';
 }
 
 function resetarFiltros() {

@@ -456,7 +456,7 @@ async function handleSalvarEmpresa(e) {
         limparFormulario();
     } catch (error) {
         console.error('Erro ao salvar:', error);
-        alert('Erro ao salvar empresa');
+        alert(error.message || 'Erro ao salvar empresa');
     }
 }
 
@@ -538,7 +538,7 @@ function buscarCep() {
             logradouro?.classList.remove('loading');
 
             if (data.erro) {
-                marcarCampoAviso(cepInput, 'CEP nao encontrado. Voce pode preencher o endereco manualmente.');
+                marcarCampoAviso(cepInput, 'CEP não encontrado. Você pode preencher o endereço manualmente.');
                 if (logradouro) logradouro.value = '';
                 return;
             }
@@ -551,7 +551,7 @@ function buscarCep() {
         .catch(() => {
             logradouro?.classList.remove('loading');
             if (logradouro) logradouro.value = '';
-            marcarCampoAviso(cepInput, 'Nao foi possivel buscar o CEP. Preencha o endereco manualmente.');
+            marcarCampoAviso(cepInput, 'Não foi possível buscar o CEP. Preencha o endereço manualmente.');
         });
 }
 
@@ -584,7 +584,7 @@ function buscarCNPJ() {
             razaoSocial?.classList.remove('loading');
 
             if (!data || data.message || data.status === 'ERROR') {
-                marcarCampoAviso(cnpjInput, 'CNPJ nao encontrado. Confira o numero ou preencha os dados manualmente.');
+                marcarCampoAviso(cnpjInput, 'CNPJ não encontrado. Confira o número ou preencha os dados manualmente.');
                 if (razaoSocial) razaoSocial.value = '';
                 return;
             }

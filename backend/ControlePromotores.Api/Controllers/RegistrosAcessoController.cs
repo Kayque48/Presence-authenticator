@@ -77,7 +77,11 @@ namespace ControlePromotores.Api.Controllers
             }
             catch (Exception ex)
             {
-                return StatusCode(500, new { message = "Erro ao registrar saída", details = ex.Message });
+                return StatusCode(500, new
+                {
+                    message = "Erro ao registrar saída",
+                    details = ObterMensagemDetalhada(ex)
+                });
             }
         }
 
@@ -156,6 +160,19 @@ namespace ControlePromotores.Api.Controllers
             {
                 return StatusCode(500, new { message = "Erro ao buscar registro", details = ex.Message });
             }
+        }
+
+        private static string ObterMensagemDetalhada(Exception ex)
+        {
+            var mensagens = new List<string>();
+
+            for (var atual = ex; atual != null; atual = atual.InnerException)
+            {
+                if (!string.IsNullOrWhiteSpace(atual.Message))
+                    mensagens.Add(atual.Message);
+            }
+
+            return string.Join(" | ", mensagens);
         }
     }
 }

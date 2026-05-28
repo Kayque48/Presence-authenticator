@@ -23,13 +23,16 @@ namespace ControlePromotores.Api.Services
 
         public async Task<RelatorioAgregadoResponse> GetRelatorioAgregadoAsync(FiltroRelatorioRequest filtro)
         {
+            var dataInicioUtc = HorarioLocalHelper.ConverterLocalParaUtc(filtro.DataInicio);
+            var dataFimUtc = HorarioLocalHelper.ConverterLocalParaUtc(filtro.DataFim);
+
             // Query base: Filtra por período (DataInicio-DataFim) e tipo entrada (exclui saídas).
             // Relaciona Promotor e Empresa para dados de nome/empresa no relatório.
             var query = _context.Registros
                 .Include(r => r.Promotor)
                     .ThenInclude(p => p.PromotorEmpresas)
                 .Include(r => r.Empresa)
-                .Where(r => r.DataHora >= filtro.DataInicio && r.DataHora <= filtro.DataFim && r.Tipo == "entrada");
+                .Where(r => r.DataHora >= dataInicioUtc && r.DataHora <= dataFimUtc && r.Tipo == "entrada");
 
             // Filtros opcionais: Permitem drill-down por empresa específica ou promotor específico.
             // Caso base (null): Retorna relatório consolidado para todo o período/sistema.
@@ -44,20 +47,32 @@ namespace ControlePromotores.Api.Services
             }
 
             var registros = await query.ToListAsync();
-            var registrosResponse = registros.Select(r => new RelatorioRegistroResponse
+            var saidasPorEntrada = await ObterSaidasPorEntradaAsync(registros);
+            var registrosResponse = registros.Select(r =>
             {
-                Id = r.Id,
-                PromotorNome = r.Promotor.Nome,
-                EmpresaNome = r.Empresa.NomeFantasia ?? r.Empresa.RazaoSocial,
-                Entrada = r.DataHora,
-                Saida = null, // TODO: Implementar lógica para encontrar saída correspondente
-                DuracaoMinutos = null,
-                DiasPermitidos = ObterDiasPermitidos(r.Promotor, r.EmpresaId).Dias,
-                DiaCorreto = CalcularDiaCorreto(r.Promotor, r.EmpresaId, r.DataHora.DayOfWeek)
+                saidasPorEntrada.TryGetValue(r.Id, out var saida);
+                var duracaoMinutos = ObterDuracaoMinutos(r, saida);
+                var entradaLocal = HorarioLocalHelper.ConverterUtcParaLocal(r.DataHora);
+
+                return new RelatorioRegistroResponse
+                {
+                    Id = r.Id,
+                    PromotorNome = r.Promotor.Nome,
+                    EmpresaNome = r.Empresa.NomeFantasia ?? r.Empresa.RazaoSocial,
+                    Entrada = entradaLocal,
+                    Saida = saida == null ? null : HorarioLocalHelper.ConverterUtcParaLocal(saida.DataHora),
+                    DuracaoMinutos = duracaoMinutos,
+                    DiasPermitidos = ObterDiasPermitidos(r.Promotor, r.EmpresaId).Dias,
+                    DiaCorreto = CalcularDiaCorreto(r.Promotor, r.EmpresaId, entradaLocal.DayOfWeek)
+                };
             }).ToList();
 
-            var totalMinutos = registros.Where(r => r.PermanenciaMin.HasValue).Sum(r => r.PermanenciaMin) ?? 0;
-            var countComDuracao = registros.Count(r => r.PermanenciaMin.HasValue);
+            var duracoes = registrosResponse
+                .Where(r => r.DuracaoMinutos.HasValue)
+                .Select(r => r.DuracaoMinutos!.Value)
+                .ToList();
+            var totalMinutos = duracoes.Sum();
+            var countComDuracao = duracoes.Count;
             var mediaMinutos = countComDuracao > 0 ? (decimal)totalMinutos / countComDuracao : 0;
 
             return new RelatorioAgregadoResponse
@@ -74,7 +89,7 @@ namespace ControlePromotores.Api.Services
         {
             var relatorio = await GetRelatorioAgregadoAsync(filtro);
             var csv = GerarCSV(relatorio);
-            var nomeArquivo = $"relatorio_{DateTime.Now:yyyyMMdd_HHmmss}.csv";
+            var nomeArquivo = MontarNomeArquivo(filtro);
 
             return new RelatorioCsvResponse
             {
@@ -111,6 +126,79 @@ namespace ControlePromotores.Api.Services
             sb.AppendLine($"Empresas Únicas,{relatorio.EmpresasUnicos}");
 
             return sb.ToString();
+        }
+
+        private async Task<Dictionary<int, Registro>> ObterSaidasPorEntradaAsync(List<Registro> entradas)
+        {
+            if (entradas.Count == 0)
+                return new Dictionary<int, Registro>();
+
+            var dataInicial = entradas.Min(r => r.DataHora);
+            var promotorIds = entradas.Select(r => r.PromotorId).Distinct().ToList();
+            var empresaIds = entradas.Select(r => r.EmpresaId).Distinct().ToList();
+
+            var saidas = await _context.Registros
+                .Where(r => r.Tipo == "saida"
+                            && r.DataHora > dataInicial
+                            && promotorIds.Contains(r.PromotorId)
+                            && empresaIds.Contains(r.EmpresaId))
+                .OrderBy(r => r.DataHora)
+                .ToListAsync();
+
+            var saidasUsadas = new HashSet<int>();
+            var pares = new Dictionary<int, Registro>();
+
+            foreach (var entrada in entradas.OrderBy(r => r.DataHora))
+            {
+                var saida = saidas.FirstOrDefault(s =>
+                    !saidasUsadas.Contains(s.Id) &&
+                    s.PromotorId == entrada.PromotorId &&
+                    s.EmpresaId == entrada.EmpresaId &&
+                    s.DataHora > entrada.DataHora);
+
+                if (saida == null)
+                    continue;
+
+                saidasUsadas.Add(saida.Id);
+                pares[entrada.Id] = saida;
+            }
+
+            return pares;
+        }
+
+        private static int? ObterDuracaoMinutos(Registro entrada, Registro? saida)
+        {
+            if (saida == null)
+                return null;
+
+            if (saida.PermanenciaMin.HasValue)
+                return saida.PermanenciaMin.Value;
+
+            return Math.Max(0, (int)Math.Floor((saida.DataHora - entrada.DataHora).TotalMinutes));
+        }
+
+        private static string MontarNomeArquivo(FiltroRelatorioRequest filtro)
+        {
+            var dataInicioLocal = HorarioLocalHelper.ConverterUtcParaLocal(
+                HorarioLocalHelper.ConverterLocalParaUtc(filtro.DataInicio));
+            var dataFimLocal = HorarioLocalHelper.ConverterUtcParaLocal(
+                HorarioLocalHelper.ConverterLocalParaUtc(filtro.DataFim));
+
+            var partes = new List<string>
+            {
+                "relatorio-acessos",
+                $"{dataInicioLocal:yyyyMMdd}-{dataFimLocal:yyyyMMdd}"
+            };
+
+            if (filtro.EmpresaId.HasValue)
+                partes.Add($"empresa-{filtro.EmpresaId.Value}");
+
+            if (filtro.PromotorId.HasValue)
+                partes.Add($"promotor-{filtro.PromotorId.Value}");
+
+            partes.Add(DateTime.Now.ToString("HHmmss"));
+
+            return string.Join("_", partes) + ".csv";
         }
 
         private static bool CalcularDiaCorreto(Promotor promotor, int empresaId, DayOfWeek diaSemana)

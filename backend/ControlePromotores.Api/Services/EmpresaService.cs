@@ -43,7 +43,7 @@ namespace ControlePromotores.Api.Services
 
             // Verificar CNPJ duplicado
             if (await _context.Empresas.AnyAsync(e => e.CNPJ == cnpjLimpo))
-                throw new InvalidOperationException("CNPJ já cadastrado");
+                throw new InvalidOperationException("Já existe empresa com esse CNPJ.");
 
             var empresa = new Empresa
             {
@@ -71,7 +71,7 @@ namespace ControlePromotores.Api.Services
 
             // Verificar CNPJ duplicado (se foi alterado)
             if (empresa.CNPJ != cnpjLimpo && await _context.Empresas.AnyAsync(e => e.CNPJ == cnpjLimpo))
-                throw new InvalidOperationException("CNPJ já cadastrado");
+                throw new InvalidOperationException("Já existe empresa com esse CNPJ.");
 
             empresa.CNPJ = cnpjLimpo;
             empresa.RazaoSocial = request.RazaoSocial;

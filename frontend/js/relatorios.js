@@ -175,7 +175,7 @@ function formatarDuracao(minutos) {
 
 function formatarDiaCorreto(registro) {
     if (registro.diaCorreto === true) return 'Sim';
-    if (registro.diaCorreto === false) return 'Nao';
+    if (registro.diaCorreto === false) return 'Não';
     return '-';
 }
 

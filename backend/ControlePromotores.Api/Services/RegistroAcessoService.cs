@@ -40,10 +40,9 @@ namespace ControlePromotores.Api.Services
             if (usuario == null)
                 throw new KeyNotFoundException("Usuário não encontrado.");
 
-            var hoje = DateTime.UtcNow;
-            await ValidarVinculoEDiasPermitidosAsync(promotor, empresaId, hoje.DayOfWeek, "Entrada");
-
-            var hojeData = hoje.Date;
+            var dataEntrada = DateTime.UtcNow;
+            var diaLocal = HorarioLocalHelper.ConverterUtcParaLocal(dataEntrada).DayOfWeek;
+            await ValidarVinculoEDiasPermitidosAsync(promotor, empresaId, diaLocal, "Entrada");
 
             // Validação de negócio: Impede entradas duplicadas (promotor não pode ter 2 entradas abertas no mesmo dia/empresa).
             // Consulta: Busca entrada do dia atual SEM saída correspondente (saída posterior).
@@ -51,8 +50,7 @@ namespace ControlePromotores.Api.Services
             var entradaAberta = await _context.Registros
                 .Where(r => r.PromotorId == promotorId
                             && r.EmpresaId == empresaId
-                            && r.Tipo == "entrada"
-                            && r.DataHora >= hojeData)
+                            && r.Tipo == "entrada")
                 .AnyAsync(r => !_context.Registros.Any(rs =>
                     rs.PromotorId == r.PromotorId &&
                     rs.EmpresaId == r.EmpresaId &&
@@ -67,7 +65,7 @@ namespace ControlePromotores.Api.Services
                 PromotorId = promotorId,
                 EmpresaId = empresaId,
                 Tipo = "entrada",
-                DataHora = DateTime.UtcNow,
+                DataHora = dataEntrada,
                 RegistradoPor = usuarioId,
                 Observacao = observacao
             };
@@ -92,18 +90,14 @@ namespace ControlePromotores.Api.Services
             if (usuario == null)
                 throw new KeyNotFoundException("Usuário não encontrado.");
 
-            // Validar vínculo e dias permitidos antes de registrar saída
-            var hoje = DateTime.UtcNow;
-            await ValidarVinculoEDiasPermitidosAsync(promotor, empresaId, hoje.DayOfWeek, "Saída");
-
-            var hojeData = hoje.Date;
+            // A restrição de dias bloqueia entrada; a saída deve encerrar atendimento aberto.
+            await ValidarVinculoEDiasPermitidosAsync(promotor, empresaId, DayOfWeek.Sunday, "Saída", validarDiasPermitidos: false);
 
             // Busca entrada aberta (sem saída posterior) no mesmo dia/empresa.
             var entradaAberta = await _context.Registros
                 .Where(r => r.PromotorId == promotorId
                             && r.EmpresaId == empresaId
-                            && r.Tipo == "entrada"
-                            && r.DataHora >= hojeData)
+                            && r.Tipo == "entrada")
                 .Where(r => !_context.Registros.Any(rs =>
                     rs.PromotorId == r.PromotorId &&
                     rs.EmpresaId == r.EmpresaId &&
@@ -140,12 +134,11 @@ namespace ControlePromotores.Api.Services
         public async Task<List<PromotorAtivoResponse>> GetPromotoresAtivosAsync()
         {
             var agora = DateTime.UtcNow;
-            var hoje = agora.Date;
 
             var entradasAbertas = await _context.Registros
                 .Include(r => r.Promotor)
                 .Include(r => r.Empresa)
-                .Where(r => r.Tipo == "entrada" && r.DataHora >= hoje)
+                .Where(r => r.Tipo == "entrada")
                 .Where(r => !_context.Registros.Any(rs =>
                     rs.PromotorId == r.PromotorId &&
                     rs.EmpresaId == r.EmpresaId &&
@@ -160,7 +153,7 @@ namespace ControlePromotores.Api.Services
                 PromotorNome = r.Promotor.Nome,
                 EmpresaId = r.EmpresaId,
                 EmpresaNome = r.Empresa.RazaoSocial,
-                EntradaEm = r.DataHora,
+                EntradaEm = HorarioLocalHelper.ConverterUtcParaLocal(r.DataHora),
                 MinutosEmAtendimento = (int)Math.Floor((agora - r.DataHora).TotalMinutes)
             }).ToList();
         }
@@ -234,12 +227,17 @@ namespace ControlePromotores.Api.Services
             return MapearParaResponse(registro);
         }
 
-        private async Task ValidarVinculoEDiasPermitidosAsync(Promotor promotor, int empresaId, DayOfWeek diaSemana, string operacao)
+        private async Task ValidarVinculoEDiasPermitidosAsync(
+            Promotor promotor,
+            int empresaId,
+            DayOfWeek diaSemana,
+            string operacao,
+            bool validarDiasPermitidos = true)
         {
             if (string.Equals(promotor.Tipo, "exclusivo", StringComparison.OrdinalIgnoreCase))
             {
                 if (promotor.EmpresaExclusivaId != empresaId)
-                    throw new InvalidOperationException("Promotor exclusivo nao possui vinculo com esta empresa.");
+                    throw new InvalidOperationException("Promotor exclusivo não possui vínculo com esta empresa.");
 
                 return;
             }
@@ -248,12 +246,12 @@ namespace ControlePromotores.Api.Services
                 .FirstOrDefaultAsync(pe => pe.PromotorId == promotor.Id && pe.EmpresaId == empresaId);
 
             if (vinculo == null)
-                throw new InvalidOperationException("Promotor nao possui vinculo com esta empresa.");
+                throw new InvalidOperationException("Promotor não possui vínculo com esta empresa.");
 
             if (!vinculo.Ativo)
                 throw new InvalidOperationException("Vinculo do promotor com esta empresa esta inativo.");
 
-            if (!DiasPermitidosHelper.IsDiaPermitido(vinculo.DiasPermitidos, diaSemana))
+            if (validarDiasPermitidos && !DiasPermitidosHelper.IsDiaPermitido(vinculo.DiasPermitidos, diaSemana))
                 throw new InvalidOperationException($"{operacao} não permitida para este dia da semana.");
         }
 
@@ -267,7 +265,7 @@ namespace ControlePromotores.Api.Services
                 EmpresaId = registro.EmpresaId,
                 EmpresaNome = registro.Empresa?.RazaoSocial ?? string.Empty,
                 Tipo = registro.Tipo,
-                DataHora = registro.DataHora,
+                DataHora = HorarioLocalHelper.ConverterUtcParaLocal(registro.DataHora),
                 PermanenciaMin = registro.PermanenciaMin,
                 RegistradoPor = registro.RegistradoPor,
                 NomeUsuario = registro.UsuarioRegistrador?.Nome ?? string.Empty,
