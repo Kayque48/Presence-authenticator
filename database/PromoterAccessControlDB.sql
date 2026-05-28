@@ -181,13 +181,21 @@ BEGIN
   DECLARE dt_entrada DATETIME;
 
   IF NEW.tipo = 'saida' THEN
-    SELECT data_hora INTO dt_entrada
-    FROM registros
-    WHERE promotor_id = NEW.promotor_id
-      AND empresa_id  = NEW.empresa_id
-      AND tipo        = 'entrada'
-      AND DATE(data_hora) = DATE(NEW.data_hora)
-    ORDER BY data_hora DESC
+    SELECT entrada.data_hora INTO dt_entrada
+    FROM registros entrada
+    WHERE entrada.promotor_id = NEW.promotor_id
+      AND entrada.empresa_id  = NEW.empresa_id
+      AND entrada.tipo        = 'entrada'
+      AND entrada.data_hora < NEW.data_hora
+      AND NOT EXISTS (
+        SELECT 1
+        FROM registros saida
+        WHERE saida.promotor_id = entrada.promotor_id
+          AND saida.empresa_id  = entrada.empresa_id
+          AND saida.tipo        = 'saida'
+          AND saida.data_hora > entrada.data_hora
+      )
+    ORDER BY entrada.data_hora DESC
     LIMIT 1;
 
     IF dt_entrada IS NULL THEN
