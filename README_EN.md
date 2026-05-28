@@ -1,198 +1,113 @@
-> 🇧🇷 [Versão em Português](README.md)
+> [Versão em português](README.md)
 
 # Promoter Access Control
 
-## 📋 Overview
+Academic system for managing promoter access and duration at company locations, developed as a Capstone/TCC project in Systems Analysis and Development.
 
-An academic system for managing promoter access and duration at multiple company locations, developed as a final course project (Capstone/TCC) in Systems Analysis and Development. The project demonstrates modular architecture, relational database integration, JWT-based authentication, and report generation.
+The project demonstrates integration between a web frontend, an ASP.NET Core REST API, a MySQL relational database, JWT authentication, reports, CSV export, dashboard charts, and automated tests.
 
----
+## Objective
 
-## 🎯 Objective
+Centralize promoter access control, supporting:
 
-Centralize promoter access registration, automating:
+- company and promoter registration;
+- links between promoters and companies;
+- distinction between shared and exclusive promoters;
+- entry and exit registration;
+- reconstruction of active attendances after backend restart;
+- duration calculation;
+- dashboard, history, and report views;
+- CSV export for external analysis.
 
-- Entry and exit registration
-- Automatic duration calculation
-- Real-time monitoring of active promoters
-- Operational metrics and report generation
-- Data export for analysis
-
----
-
-## 🛠️ Technology Stack
+## Technology Stack
 
 | Layer | Technology |
-|-------|-----------|
-| **Backend** | ASP.NET Core (C#) |
-| **Database** | MySQL (official database) / SQLite (local development support) |
-| **Frontend** | HTML5, CSS3, JavaScript (vanilla) |
-| **Authentication** | JWT Bearer Token |
-| **ORM** | Entity Framework Core |
-| **Security** | BCrypt (password hashing) |
+| --- | --- |
+| Backend | ASP.NET Core (C#) |
+| Database | MySQL with official SQL script |
+| Frontend | HTML5, CSS3, and vanilla JavaScript |
+| Authentication | JWT Bearer Token |
+| ORM | Entity Framework Core |
+| Password security | BCrypt |
+| Tests | xUnit |
 
----
+## Project Structure
 
-## 📁 Project Structure
-
-```
+```text
 PromoterAccessControl/
 ├── backend/
-│   └── ControlePromotores.Api/
-│       ├── Controllers/          # API endpoints
-│       ├── Services/             # Business logic
-│       ├── Models/               # Domain entities
-│       ├── DTOs/                 # Request/response contracts
-│       ├── BD/                   # DbContext
-│       ├── Data/                 # Data seed
-│       ├── Utils/                # Utilities
-│       └── Program.cs            # Application configuration
+│   ├── ControlePromotores.Api/
+│   │   ├── Controllers/
+│   │   ├── Services/
+│   │   ├── Models/
+│   │   ├── DTOs/
+│   │   ├── BD/
+│   │   ├── Data/
+│   │   └── Utils/
+│   └── ControlePromotores.Api.Tests/
 ├── frontend/
-│   ├── css/                      # Styles
-│   ├── js/                       # Scripts (API client, logic, UI)
-│   ├── img/                      # Images
-│   └── *.html                    # Pages
+│   ├── css/
+│   ├── img/
+│   ├── js/
+│   └── *.html
 ├── database/
-│   └── PromoterAccessControlDB.sql  # Official MySQL schema
+│   └── PromoterAccessControlDB.sql
 └── docs/
-    ├── visao-geral.md
-    ├── arquitetura.md
-    ├── fluxo-funcional.md
-    ├── seguranca-e-lgpd.md
-    └── pendencias-tecnicas.md
 ```
 
----
+The `database/PromoterAccessControlDB.sql` file is the official MySQL database base. Entity Framework migrations were evaluated and left as a future improvement, not as the official source for this version.
 
-## ⚙️ Architecture
-
-The system follows a **three-tier architecture**:
-
-```
-┌─────────────────────────────────────┐
-│  Frontend (HTML/CSS/JS)             │
-│  - User interface                   │
-│  - API consumption                  │
-└─────────────┬───────────────────────┘
-              │ HTTP/REST
-              ↓
-┌─────────────────────────────────────┐
-│  Backend (ASP.NET Core)             │
-│  - Controllers (exposure)           │
-│  - Services (business rules)        │
-│  - Models (entities)                │
-│  - DTOs (contracts)                 │
-└─────────────┬───────────────────────┘
-              │ SQL
-              ↓
-┌─────────────────────────────────────┐
-│  Database (MySQL)                   │
-│  - Data persistence                 │
-│  - Relationships                    │
-└─────────────────────────────────────┘
-```
-
-### Development Pattern
-
-- **Layered separation:** Controllers → Services → Models/DTOs → DbContext
-- **Authentication:** JWT with role-based access control
-- **Validation:** Performed in Services and DTOs
-- **Persistence:** Entity Framework Core with automatic navigation
-
----
-
-## ✨ Implemented Features
+## Implemented Features
 
 ### Authentication
-- Login with username and password
-- JWT generation and validation
-- Access control by role (Admin, User)
 
-### Data Management
-- **Companies:** Create, edit, list, delete
-- **Promoters:** Create, edit, list, link to company, manage exclusivity
+- Login with username and password.
+- JWT generation and validation.
+- Role-based access control.
+- Passwords stored with BCrypt hashes.
+
+### Companies And Promoters
+
+- Company CRUD.
+- Promoter CRUD.
+- CPF, CNPJ, email, and link validations.
+- Support for shared and exclusive promoters.
+- Allowed-day control for entry registration.
 
 ### Time Tracking
-- **Entry:** Registers the promoter's arrival time based on the linked company
-- **Exit:** Registers departure time and auto-calculates duration
-- **Active:** Real-time list of promoters with entry registered but no exit
 
-### Reports & Analytics
-- **Dashboard:** Operational metrics (active promoters, active companies, etc.)
-- **Reports:** Filtered by date range, company, and promoter
-- **Export:** Generates tabulated data file
+- Entry validated by link, active company, active promoter, and allowed day.
+- Exit does not validate the allowed day, so an already open attendance can always be closed.
+- Active attendance identified by an entry without a later exit for the same promoter and company.
+- Active promoter list rebuilt from the database when the screen is opened or reloaded.
+- Dates are stored in UTC in the database.
+- Times are displayed in local time in the interface, reports, and exports.
 
----
+### Dashboard, Reports And Export
 
-## 🚀 How to Run
+- Dashboard with indicators and charts.
+- Reports by date range, company, and promoter.
+- History with entry, exit, duration, and allowed-day status.
+- CSV export with entry, exit, and duration.
+- CSV filename includes date range and filters when applicable.
+
+## How To Run
 
 ### Prerequisites
 
-- **.NET SDK 10.0+** installed
-- **Node.js** (optional, only to serve frontend)
-- **MySQL Server** (official database) or SQLite as fallback
+- .NET SDK compatible with the project.
+- MySQL Server.
+- Local HTTP server for the frontend, such as Live Server, `http-server`, or `python -m http.server`.
 
-### 1️⃣ Prepare the Database
+### Database
 
-#### Option A: MySQL (Recommended - Official Database)
+Run the official SQL script in MySQL:
 
 ```bash
-# In MySQL:
 mysql -u root -p < database/PromoterAccessControlDB.sql
 ```
 
-Update the connection string in `appsettings.Development.json`:
-```json
-"MySqlConnection": "Server=localhost;Port=3306;Database=promoter_checkin;User Id=root;Password=YOUR_PASSWORD;"
-```
-
-#### Option B: SQLite (Offline Development)
-
-In `appsettings.Development.json`, configure:
-```json
-"UseSqlite": true
-```
-
-### 2️⃣ Run the Backend
-
-```bash
-cd backend/ControlePromotores.Api
-
-# Restore dependencies
-dotnet restore
-
-# Run in development mode
-dotnet run
-```
-
-Backend will be available at:
-- **HTTP:** `http://localhost:5297`
-- **HTTPS:** `https://localhost:7272`
-- **Swagger:** `http://localhost:5297/swagger/index.html`
-
-### 3️⃣ Run the Frontend
-
-Serve the frontend using any local HTTP server (e.g., http-server, Live Server on VS Code, Python http.server):
-
-```bash
-cd frontend
-
-# Option 1: http-server (npm)
-npx http-server -p 8000
-
-# Option 2: Python
-python -m http.server 8000
-
-# Option 3: Node http-server
-npm install -g http-server
-http-server -p 8000
-```
-
-Frontend available at: `http://localhost:8000`
-
-### ⚙️ Important Configurations
-
-**appsettings.Development.json** is a **local, non-versioned configuration file**. Example structure:
+Configure local settings in `backend/ControlePromotores.Api/appsettings.Development.json`. This file is local and should not commit real secrets:
 
 ```json
 {
@@ -209,117 +124,114 @@ Frontend available at: `http://localhost:8000`
 }
 ```
 
-⚠️ **IMPORTANT:** 
-- Never commit real secrets (passwords, JWT keys) to the repository
-- Use environment variables or local `.gitignore` files
-- JWT key must have **minimum 32 characters**
+### Backend
 
----
+```bash
+cd backend/ControlePromotores.Api
+dotnet restore
+dotnet run
+```
 
-## 📊 Main Flow
+Common local endpoints:
 
-1. **Authentication:** User logs in
-2. **Setup:** Admin registers companies and promoters
-3. **Linking:** Promoter is linked to company (exclusive or shared)
-4. **Entry:** The promoter registers arrival and the system uses the company linked to that promoter
-5. **Monitoring:** System displays active promoters
-6. **Exit:** Promoter registers departure (duration calculated automatically)
-7. **Analysis:** Data viewable in dashboard, reports, and export
+- HTTP API: `http://localhost:5297`
+- Swagger: `http://localhost:5297/swagger`
 
----
+### Frontend
 
-## 📈 Current Project Status
+```bash
+cd frontend
+python -m http.server 8000
+```
 
-### ✅ Implemented & Validated
+Then open `http://localhost:8000`.
 
-- Login with JWT authentication
-- Full CRUD for companies
-- Full CRUD for promoters with company linking
-- Entry and exit registration with automatic duration calculation
-- Active promoters query
-- Reports with filters (date range, company, promoter)
-- Data export
-- Dashboard with basic metrics
-- Input validations (CPF, CNPJ, email, etc.)
+## Tests And Build
 
-### ⚠️ Dashboard Status
+Final branch validation:
 
-The dashboard is stabilized in safe mode. Charts were temporarily disabled as a technical containment measure to prevent freezing, while the main indicators remain available.
+- `dotnet test` passed with 14 tests.
+- `dotnet build` passed with 0 warnings and 0 errors.
+- Ultimate Demo passed in the main flow.
 
-### 🔄 Identified for Future Refinement
+Recommended commands:
 
-- Safe reactivation of charts with improved performance handling
-- Advanced rate limiting and token revocation mechanisms
-- Automated tests (unit and integration)
-- Frontend refactoring with more modular structure
-- Improvements in CNPJ validation on screens
-- Refinement of exclusive vs. shared promoter logic
+```bash
+dotnet test backend/ControlePromotores.Api.Tests/ControlePromotores.Api.Tests.csproj --no-restore
+dotnet build backend/ControlePromotores.Api/ControlePromotores.Api.sln --no-restore
+```
 
----
+The automated tests use xUnit and cover core rules for companies, allowed days, entry/exit registration, restored attendance, and reports.
 
-## 🔒 Security & LGPD Considerations
+## Validated Main Flow
 
-### Implemented
+1. Login.
+2. Company registration.
+3. Promoter registration.
+4. Link promoter to company.
+5. Entry registration.
+6. Active promoter view.
+7. Backend restart while keeping active attendance.
+8. Exit registration.
+9. Dashboard with charts.
+10. History and report views.
+11. CSV export.
 
-✅ JWT-based authentication  
-✅ BCrypt password hashing  
-✅ Role-based access control  
-✅ Input validation in DTOs  
+## Final Status
 
-### Known Limitations
+Technically ready for presentation and merge, with code frozen except for critical bugs.
 
-⚠️ CORS configured broadly (AllowAnyOrigin)  
-⚠️ Token stored in localStorage (vulnerable to XSS)  
-⚠️ No token revocation mechanism  
-⚠️ Rate limiting not implemented  
-⚠️ Secrets (JWT Key) in local configuration file  
+Implemented and validated:
 
-### Personal Data Processed
+- ASP.NET Core with layered architecture.
+- MySQL using the official SQL script.
+- HTML/CSS/JS frontend.
+- JWT and BCrypt.
+- Dashboard with charts.
+- Reports and CSV.
+- Shared/exclusive promoter rules.
+- UTC time in the database and local time in the interface.
+- xUnit test suite with 14 passing tests.
 
-The system handles: name, CPF, phone number, email, company association, and entry/exit records.
+Future improvements:
 
-In a real corporate environment, the following would be required:
+- formal adoption of migrations;
+- CI pipeline;
+- browser E2E tests;
+- professional secret management;
+- CORS review and production hardening;
+- structural refactors outside the TCC scope.
 
-- Formal data retention policy
-- Conscious data minimization
-- Data masking in display (e.g., partially hidden CPF)
-- Stricter access and export controls
-- Legal basis documentation (LGPD Article 7)
-- Data deletion procedures
+## Security And LGPD
 
-The current project demonstrates basic security awareness, but **should not be considered production-ready** for LGPD compliance without additional improvements.
+The project includes JWT authentication, BCrypt password hashing, and input validation. As a Capstone/TCC project, it should not be presented as a corporate LGPD-compliant solution.
 
----
+Personal data handled:
 
-## 📝 Important Notes
+- name;
+- CPF;
+- phone number;
+- email;
+- company link;
+- entry and exit records.
 
-1. **Academic Scope:** This is a capstone project with educational purposes. It reflects design decisions appropriate for demonstration, not necessarily for corporate environments.
+In production, formal data retention, stricter export control, consistent masking, secret management, and access governance would be required.
 
-2. **Modular Architecture:** The layered structure facilitates maintenance, testing, and future evolution.
-
-3. **Technical Documentation:** See `docs/` for details on architecture, functional flows, and technical tasks.
-
-4. **Sample Data:** The database is initialized with minimal data for basic functionality.
-
----
-
-## 📚 Additional Documentation
+## Additional Documentation
 
 - [Overview](docs/visao-geral.md) (Portuguese)
-- [Technical Architecture](docs/arquitetura.md) (Portuguese)
+- [Architecture](docs/arquitetura.md) (Portuguese)
 - [Functional Flow](docs/fluxo-funcional.md) (Portuguese)
-- [Security & LGPD](docs/seguranca-e-lgpd.md) (Portuguese)
-- [Technical Tasks](docs/pendencias-tecnicas.md) (Portuguese)
+- [Technical Decisions](docs/decisoes-tecnicas.md) (Portuguese)
+- [Retest Manual](docs/manual-de-reteste.md) (Portuguese)
 - [Presentation Guide](docs/roteiro-de-apresentacao.md) (Portuguese)
+- [Security and LGPD](docs/seguranca-e-lgpd.md) (Portuguese)
+- [Technical Pending Items](docs/pendencias-tecnicas.md) (Portuguese)
 
-Interactive documentation available via Swagger at `http://localhost:5297/swagger` after starting the backend.
+## Team
 
----
+- Camila: backend development
+- Kayque: database
+- Mateus: frontend development
 
-## 👥 Team
-
-- **Camila** — Backend Development
-- **Kayque** — Database
-- **Mateus** — Frontend Development
-
-Capstone Project in Systems Analysis and Development
+Capstone/TCC project in Systems Analysis and Development.

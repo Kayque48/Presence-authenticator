@@ -1,28 +1,49 @@
-# Roteiro de Apresentação
+# Roteiro De Apresentação
 
-## Ordem sugerida
-1. Apresentação do problema
-2. Objetivo do sistema
-3. Arquitetura geral
-4. Demonstração do login
-5. Cadastro de empresa
-6. Cadastro de promotor
-7. Registro de entrada
-8. Visualização de ativo
-9. Registro de saída
-10. Dashboard
-11. Relatórios
-12. Exportação
-13. Limitações e próximos passos
+## Ordem Sugerida
 
-## Pontos fortes para mostrar
-- Fluxo principal funcional
-- Integração com MySQL
-- Registro de ponto funcionando
-- Relatórios e exportação
-- Organização geral do projeto
+1. Apresentar o problema: controle manual de entrada e saída de promotores.
+2. Explicar o objetivo do sistema.
+3. Mostrar rapidamente a arquitetura: frontend, API ASP.NET Core e MySQL.
+4. Fazer login.
+5. Cadastrar ou abrir uma empresa.
+6. Cadastrar ou abrir um promotor.
+7. Explicar vínculo, promotor comum e promotor exclusivo.
+8. Registrar entrada.
+9. Mostrar promotor em atendimento.
+10. Mencionar que atendimentos ativos são reconstruídos a partir do banco após reinício.
+11. Registrar saída.
+12. Abrir dashboard com indicadores e gráficos.
+13. Abrir histórico/relatórios.
+14. Exportar CSV.
+15. Mostrar rapidamente que existem testes automatizados xUnit com 14 testes passando.
+16. Encerrar com limitações conscientes e melhorias futuras.
 
-## Pontos para mencionar com cautela
-- Dashboard com gráficos temporariamente desativados
-- Limitações conscientes de segurança/LGPD
-- Refinamentos estruturais ainda possíveis
+## Pontos Fortes Para Mostrar
+
+- Fluxo principal completo e validado.
+- Integração com MySQL usando SQL oficial.
+- Regras de entrada, saída e dias permitidos.
+- Saída permitida para encerrar atendimento aberto.
+- Atendimento ativo restaurado após reinício.
+- Dashboard com gráficos.
+- Relatórios e exportação CSV.
+- Testes automatizados com xUnit.
+- Separação em camadas no backend.
+
+## Pontos Para Mencionar Com Cautela
+
+- Projeto acadêmico, não produto final de produção.
+- Migrations ficaram como melhoria futura; o SQL oficial é a base do banco.
+- Segurança/LGPD têm tratamento inicial, mas não compliance completo.
+- Segredos reais devem ficar fora do repositório.
+
+## Checklist Rápido Antes Da Apresentação
+
+- API iniciada.
+- Banco MySQL disponível.
+- Frontend servido localmente.
+- Login testado.
+- Dados de empresa e promotor disponíveis.
+- Entrada/saída testadas.
+- Dashboard, relatórios e CSV conferidos.

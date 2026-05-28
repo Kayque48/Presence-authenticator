@@ -1,19 +1,28 @@
 # Pendências Técnicas
 
-## Alta prioridade
-- Revisar README principal
-- Consolidar definitivamente a estrutura do projeto
-- Confirmar limpeza do repositório
-- Revisar artefatos suspeitos ou duplicados
+Este arquivo registra melhorias futuras. Não há pendência crítica conhecida bloqueando a apresentação do TCC.
 
-## Média prioridade
-- Revisar KPIs do dashboard
-- Revisar CNPJ e outras validações visuais restantes
-- Refinar regra de promotor comum vs exclusivo
-- Revisar pareamento completo de relatórios
+## Futuras Melhorias Técnicas
 
-## Baixa prioridade
-- Reativar gráficos do dashboard com segurança
-- Melhorar arquitetura interna
-- Criar testes automatizados mínimos
-- Refatorar frontend com estrutura mais modular
+- Adotar migrations formais do Entity Framework como fonte de evolução do schema.
+- Criar pipeline de CI para executar build e testes automaticamente.
+- Adicionar testes E2E de navegador para a Ultimate Demo.
+- Melhorar gestão de segredos com variáveis de ambiente ou secret manager.
+- Revisar CORS e políticas de segurança para um ambiente produtivo real.
+- Modularizar mais o frontend se o projeto continuar evoluindo.
+- Avaliar logs estruturados e observabilidade.
+
+## Fora Do Escopo Atual
+
+- Exportação Excel nativa.
+- Refatoração ampla do frontend.
+- Reestruturação do banco.
+- Compliance LGPD completo para produção.
+
+## Estado Atual
+
+- Ultimate Demo aprovada.
+- Build aprovado com 0 warnings e 0 erros.
+- Testes xUnit aprovados com 14 testes.
+- Dashboard com gráficos funcionando.
+- Relatórios e exportação CSV funcionando.

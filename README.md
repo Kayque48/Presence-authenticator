@@ -1,198 +1,113 @@
-> 🇺🇸 [English Version](README_EN.md)
+> [English version](README_EN.md)
 
 # Controle de Promotores
 
-## 📋 Visão Geral
+Sistema acadêmico para gerenciamento de acesso e permanência de promotores em empresas, desenvolvido como Trabalho de Conclusão de Curso em Análise e Desenvolvimento de Sistemas.
 
-Sistema acadêmico para gerenciamento de acesso e permanência de promotores em empresas, desenvolvido como trabalho de conclusão de curso (TCC) em Análise e Desenvolvimento de Sistemas. O projeto demonstra arquitetura modular, integração com banco de dados relacional, autenticação com JWT e geração de relatórios.
+O projeto demonstra integração entre frontend web, API REST em ASP.NET Core, banco relacional MySQL, autenticação JWT, relatórios, exportação CSV, dashboard com gráficos e testes automatizados.
 
----
+## Objetivo
 
-## 🎯 Objetivo
+Centralizar o controle operacional de promotores, permitindo:
 
-Centralizar o registro de acesso de promotores, automatizando:
+- cadastro de empresas e promotores;
+- vínculo entre promotores e empresas;
+- distinção entre promotor comum e promotor exclusivo;
+- registro de entrada e saída;
+- reconstrução de atendimentos ativos após reinício do backend;
+- cálculo de permanência;
+- consulta de dashboard, histórico e relatórios;
+- exportação CSV para análise externa.
 
-- Registro de entrada e saída
-- Cálculo da duração de permanência
-- Monitoramento de promotores ativos em tempo real
-- Geração de relatórios e métricas operacionais
-- Exportação de dados para análise
-
----
-
-## 🛠️ Stack Tecnológico
+## Stack Tecnológico
 
 | Camada | Tecnologia |
-|--------|-----------|
-| **Backend** | ASP.NET Core (C#) |
-| **Banco de Dados** | MySQL (banco oficial) / SQLite (apoio local de desenvolvimento) |
-| **Frontend** | HTML5, CSS3, JavaScript vanilla |
-| **Autenticação** | JWT Bearer Token |
-| **ORM** | Entity Framework Core |
-| **Segurança** | BCrypt (hash de senhas) |
+| --- | --- |
+| Backend | ASP.NET Core (C#) |
+| Banco de dados | MySQL com SQL oficial |
+| Frontend | HTML5, CSS3 e JavaScript vanilla |
+| Autenticação | JWT Bearer Token |
+| ORM | Entity Framework Core |
+| Segurança de senha | BCrypt |
+| Testes | xUnit |
 
----
+## Estrutura Do Projeto
 
-## 📁 Estrutura do Projeto
-
-```
+```text
 PromoterAccessControl/
 ├── backend/
-│   └── ControlePromotores.Api/
-│       ├── Controllers/          # Endpoints da API
-│       ├── Services/             # Lógica de negócio
-│       ├── Models/               # Entidades do domínio
-│       ├── DTOs/                 # Contratos de requisição/resposta
-│       ├── BD/                   # DbContext
-│       ├── Data/                 # Seed de dados
-│       ├── Utils/                # Utilitários
-│       └── Program.cs            # Configuração da aplicação
+│   ├── ControlePromotores.Api/
+│   │   ├── Controllers/
+│   │   ├── Services/
+│   │   ├── Models/
+│   │   ├── DTOs/
+│   │   ├── BD/
+│   │   ├── Data/
+│   │   └── Utils/
+│   └── ControlePromotores.Api.Tests/
 ├── frontend/
-│   ├── css/                      # Estilos
-│   ├── js/                       # Scripts (API client, lógica, UI)
-│   ├── img/                      # Imagens
-│   └── *.html                    # Páginas
+│   ├── css/
+│   ├── img/
+│   ├── js/
+│   └── *.html
 ├── database/
-│   └── PromoterAccessControlDB.sql  # Schema MySQL oficial
+│   └── PromoterAccessControlDB.sql
 └── docs/
-    ├── visao-geral.md
-    ├── arquitetura.md
-    ├── fluxo-funcional.md
-    ├── seguranca-e-lgpd.md
-    └── pendencias-tecnicas.md
 ```
 
----
+O arquivo `database/PromoterAccessControlDB.sql` é a base oficial do banco MySQL. Migrations do Entity Framework foram avaliadas e ficaram como melhoria futura, não como fonte oficial nesta versão.
 
-## ⚙️ Arquitetura
-
-O sistema segue uma arquitetura em **três camadas**:
-
-```
-┌─────────────────────────────────────┐
-│  Frontend (HTML/CSS/JS)             │
-│  - Interface com usuário            │
-│  - Consumo de endpoints             │
-└─────────────┬───────────────────────┘
-              │ HTTP/REST
-              ↓
-┌─────────────────────────────────────┐
-│  Backend (ASP.NET Core)             │
-│  - Controllers (exposição)          │
-│  - Services (negócio)               │
-│  - Models (entidades)               │
-│  - DTOs (contrato)                  │
-└─────────────┬───────────────────────┘
-              │ SQL
-              ↓
-┌─────────────────────────────────────┐
-│  Banco de Dados (MySQL)             │
-│  - Persistência                     │
-│  - Relacionamentos                  │
-└─────────────────────────────────────┘
-```
-
-### Padrão de Desenvolvimento
-
-- **Separação em camadas:** Controllers → Services → Models/DTOs → DbContext
-- **Autenticação:** JWT com validação por roles/perfis
-- **Validação:** Realizada em Services e DTOs
-- **Persistência:** Entity Framework Core com navegação automática
-
----
-
-## ✨ Funcionalidades Implementadas
+## Funcionalidades Implementadas
 
 ### Autenticação
-- Login com username e password
-- Geração e validação de JWT
-- Controle de acesso por perfil (Admin, Usuário)
 
-### Cadastros
-- **Empresas:** Criar, editar, listar, excluir
-- **Promotores:** Criar, editar, listar, vincular a empresa, controlar exclusividade
+- Login com usuário e senha.
+- Geração e validação de JWT.
+- Controle de acesso por perfil.
+- Senhas armazenadas com hash BCrypt.
 
-### Registro de Ponto
-- **Entrada:** Registra o horário de chegada do promotor, considerando a empresa vinculada
-- **Saída:** Registra horário de partida e calcula permanência automática
-- **Ativos:** Lista em tempo real de promotores com entrada registrada e sem saída
+### Empresas E Promotores
 
-### Relatórios e Análises
-- **Dashboard:** Métricas operacionais (promotores ativos, empresas ativas, etc.)
-- **Relatórios:** Filtrados por período, empresa e promotor
-- **Exportação:** Gera arquivo com dados em formato tabulado
+- CRUD de empresas.
+- CRUD de promotores.
+- Validações de CPF, CNPJ, e-mail e vínculos.
+- Suporte a promotor comum e promotor exclusivo.
+- Controle de dias permitidos para entrada.
 
----
+### Registro De Ponto
 
-## 🚀 Como Executar
+- Entrada validada por vínculo, empresa ativa, promotor ativo e dia permitido.
+- Saída sem validação de dia permitido, para permitir encerramento de atendimento já aberto.
+- Atendimento ativo identificado por entrada sem saída posterior do mesmo promotor e empresa.
+- Lista de promotores em atendimento reconstruída a partir do banco ao abrir ou recarregar a tela.
+- Datas salvas em UTC no banco.
+- Horários exibidos em horário local na interface, relatórios e exportação.
+
+### Dashboard, Relatórios E Exportação
+
+- Dashboard com indicadores e gráficos.
+- Relatórios por período, empresa e promotor.
+- Histórico com entrada, saída, duração e indicação de dia correto.
+- Exportação CSV com entrada, saída e duração.
+- Nome de arquivo CSV com período e filtros quando aplicável.
+
+## Como Executar
 
 ### Pré-requisitos
 
-- **.NET SDK 10.0+** instalado
-- **Node.js** (opcional, apenas para servir frontend)
-- **MySQL Server** (banco oficial) ou deixar SQLite como fallback
+- .NET SDK compatível com o projeto.
+- MySQL Server.
+- Servidor HTTP local para o frontend, como Live Server, `http-server` ou `python -m http.server`.
 
-### 1️⃣ Preparar o Banco de Dados
+### Banco De Dados
 
-#### Opção A: MySQL (Recomendado - Banco Oficial)
+Execute o SQL oficial no MySQL:
 
 ```bash
-# No MySQL:
 mysql -u root -p < database/PromoterAccessControlDB.sql
 ```
 
-Atualize a connection string em `appsettings.Development.json`:
-```json
-"MySqlConnection": "Server=localhost;Port=3306;Database=promoter_checkin;User Id=root;Password=SEU_PASSWORD;"
-```
-
-#### Opção B: SQLite (Desenvolvimento Offline)
-
-Em `appsettings.Development.json`, configure:
-```json
-"UseSqlite": true
-```
-
-### 2️⃣ Executar o Backend
-
-```bash
-cd backend/ControlePromotores.Api
-
-# Restaurar dependências
-dotnet restore
-
-# Executar em modo desenvolvimento
-dotnet run
-```
-
-O backend estará disponível em:
-- **HTTP:** `http://localhost:5297`
-- **HTTPS:** `https://localhost:7272`
-- **Swagger:** `http://localhost:5297/swagger/index.html`
-
-### 3️⃣ Executar o Frontend
-
-Serve o frontend usando qualquer server HTTP local (ex: http-server, Live Server no VS Code, Python http.server, etc):
-
-```bash
-cd frontend
-
-# Opção 1: http-server (npm)
-npx http-server -p 8000
-
-# Opção 2: Python
-python -m http.server 8000
-
-# Opção 3: Node http-server
-npm install -g http-server
-http-server -p 8000
-```
-
-Frontend disponível em: `http://localhost:8000`
-
-### ⚙️ Configurações Importantes
-
-**appsettings.Development.json** é um arquivo de configuração **local não versionado**. Exemplo de estrutura:
+Configure dados locais em `backend/ControlePromotores.Api/appsettings.Development.json`. Esse arquivo é local e não deve versionar segredos reais:
 
 ```json
 {
@@ -209,117 +124,114 @@ Frontend disponível em: `http://localhost:8000`
 }
 ```
 
-⚠️ **IMPORTANTE:** 
-- Nunca versione segredos reais (senhas, chaves JWT) no repositório
-- Use variáveis de ambiente ou arquivos locais `.gitignore`
-- A chave JWT deve ter **mínimo 32 caracteres**
+### Backend
 
----
+```bash
+cd backend/ControlePromotores.Api
+dotnet restore
+dotnet run
+```
 
-## 📊 Fluxo Principal
+Endereços locais usuais:
 
-1. **Autenticação:** Usuário faz login
-2. **Cadastros:** Admin cadastra empresas e promotores
-3. **Vinculação:** Promotor é vinculado à empresa (exclusivo ou não)
-4. **Entrada:** O promotor registra a chegada e o sistema considera a empresa vinculada ao cadastro
-5. **Monitoramento:** Sistema mostra promotores ativos
-6. **Saída:** Promotor registra partida (calcula duração automaticamente)
-7. **Análise:** Dados visualizáveis em dashboard, relatórios e exportação
+- API HTTP: `http://localhost:5297`
+- Swagger: `http://localhost:5297/swagger`
 
----
+### Frontend
 
-## 📈 Status Atual do Projeto
+```bash
+cd frontend
+python -m http.server 8000
+```
 
-### ✅ Implementado e Validado
+Depois acesse `http://localhost:8000`.
 
-- Login com autenticação JWT
-- CRUD de empresas
-- CRUD de promotores com vinculação
-- Registro de entrada e saída com cálculo de permanência
-- Consulta de promotores ativos
-- Relatórios com filtros (período, empresa, promotor)
-- Exportação de dados
-- Dashboard com métricas básicas
-- Validações de entrada (CPF, CNPJ, email, etc.)
+## Testes E Build
 
-### ⚠️ Estado do Dashboard
+Validação final da branch:
 
-O dashboard está estabilizado em modo seguro. Os gráficos foram temporariamente desativados como medida de contenção técnica para evitar travamentos, enquanto os indicadores principais permanecem disponíveis.
+- `dotnet test` aprovado com 14 testes.
+- `dotnet build` aprovado com 0 warnings e 0 erros.
+- Ultimate Demo aprovada no fluxo principal.
 
-### 🔄 Identificados para Refinamento Futuro
+Comandos recomendados:
 
-- Reativação segura de gráficos com melhor tratamento de performance
-- Mecanismos avançados de rate limiting e revogação de token
-- Testes automatizados (unitários e de integração)
-- Refatoração do frontend com estrutura mais modular
-- Melhorias na validação de CNPJ nas telas
-- Refinamento da regra de promotor exclusivo vs. compartilhado
+```bash
+dotnet test backend/ControlePromotores.Api.Tests/ControlePromotores.Api.Tests.csproj --no-restore
+dotnet build backend/ControlePromotores.Api/ControlePromotores.Api.sln --no-restore
+```
 
----
+Os testes automatizados usam xUnit e cobrem regras centrais de empresas, dias permitidos, registro de entrada/saída, atendimento restaurado e relatórios.
 
-## 🔒 Segurança e Considerações LGPD
+## Fluxo Principal Validado
 
-### Implementado
+1. Login.
+2. Cadastro de empresa.
+3. Cadastro de promotor.
+4. Vínculo do promotor à empresa.
+5. Registro de entrada.
+6. Visualização de promotores em atendimento.
+7. Reinício do backend mantendo atendimento ativo.
+8. Registro de saída.
+9. Consulta de dashboard com gráficos.
+10. Consulta de histórico e relatórios.
+11. Exportação CSV.
 
-✅ Autenticação com JWT  
-✅ Hash de senha com BCrypt  
-✅ Controle de acesso por perfil  
-✅ Validação de entrada em DTOs  
+## Status Final
 
-### Limitações Atuais (Conscientes)
+Versão tecnicamente pronta para apresentação e merge, com o código congelado salvo bug crítico.
 
-⚠️ CORS configurado de forma ampla (AllowAnyOrigin)  
-⚠️ Token armazenado em localStorage (vulnerável a XSS)  
-⚠️ Ausência de mecanismo de revogação de token  
-⚠️ Rate limiting não implementado  
-⚠️ Segredos (JWT Key) em arquivo local  
+Implementado e validado:
 
-### Dados Pessoais Tratados
+- ASP.NET Core com arquitetura em camadas.
+- MySQL usando SQL oficial.
+- Frontend HTML/CSS/JS.
+- JWT e BCrypt.
+- Dashboard com gráficos.
+- Relatórios e CSV.
+- Regras de promotor comum/exclusivo.
+- Horário UTC no banco e horário local na interface.
+- Testes xUnit com 14 testes passando.
 
-O sistema processa: nome, CPF, telefone, email, vínculo com empresa e registros de entrada/saída.
+Melhorias futuras:
 
-Em ambiente corporativo real, seria necessário:
+- adoção formal de migrations;
+- pipeline de CI;
+- testes E2E de navegador;
+- tratamento profissional de segredos;
+- revisão de CORS e endurecimento para produção;
+- refatorações estruturais fora do escopo do TCC.
 
-- Política formal de retenção de dados
-- Minimização consciente de dados coletados
-- Mascaramento de dados em exibição (ex: CPF parcialmente oculto)
-- Controle mais rigoroso de acesso e exportação
-- Documentação de base legal (LGPD art. 7)
-- Procedimentos de exclusão de dados
+## Segurança E LGPD
 
-O projeto atual demonstra preocupação com segurança básica, mas **não deve ser considerado compliant para produção** sem melhorias adicionais.
+O projeto possui autenticação JWT, hash de senha com BCrypt e validações de entrada. Por ser um TCC, não deve ser apresentado como solução corporativa finalizada em compliance LGPD.
 
----
+Dados pessoais tratados:
 
-## 📝 Observações Importantes
+- nome;
+- CPF;
+- telefone;
+- e-mail;
+- vínculo com empresa;
+- registros de entrada e saída.
 
-1. **Escopo Acadêmico:** Este é um projeto de TCC, com propósitos educacionais. Reflete decisões de design adequadas para demonstração, não necessariamente para ambiente corporativo.
+Em produção, seriam necessários retenção formal de dados, controle mais rígido de exportação, mascaramento consistente, gestão de segredos e governança de acesso.
 
-2. **Estrutura Modular:** A arquitetura em camadas facilita manutenção, testes e evolução futura.
-
-3. **Documentação Técnica:** Consulte `docs/` para detalhes de arquitetura, fluxos funcionais e pendências técnicas.
-
-4. **Dados de Exemplo:** O banco é inicializado com dados mínimos para funcionalidade básica.
-
----
-
-## 📚 Documentação Adicional
+## Documentação Adicional
 
 - [Visão Geral](docs/visao-geral.md)
-- [Arquitetura Técnica](docs/arquitetura.md)
+- [Arquitetura](docs/arquitetura.md)
 - [Fluxo Funcional](docs/fluxo-funcional.md)
+- [Decisões Técnicas](docs/decisoes-tecnicas.md)
+- [Manual de Reteste](docs/manual-de-reteste.md)
+- [Roteiro de Apresentação](docs/roteiro-de-apresentacao.md)
 - [Segurança e LGPD](docs/seguranca-e-lgpd.md)
 - [Pendências Técnicas](docs/pendencias-tecnicas.md)
-- [Roteiro de Apresentação](docs/roteiro-de-apresentacao.md)
 
-Documentação interativa disponível via Swagger em `http://localhost:5297/swagger` após iniciar o backend.
+## Equipe
 
----
+- Camila: desenvolvimento backend
+- Kayque: banco de dados
+- Mateus: desenvolvimento frontend
 
-## 👥 Equipe
-
-- **Camila** — Desenvolvimento Backend
-- **Kayque** — Banco de Dados
-- **Mateus** — Desenvolvimento Frontend
-
-TCC em Análise e Desenvolvimento de Sistemas
+TCC em Análise e Desenvolvimento de Sistemas.
