@@ -44,9 +44,8 @@ namespace ControlePromotores.Api.Services
             var diaLocal = HorarioLocalHelper.ConverterUtcParaLocal(dataEntrada).DayOfWeek;
             await ValidarVinculoEDiasPermitidosAsync(promotor, empresaId, diaLocal, "Entrada");
 
-            // Validação de negócio: Impede entradas duplicadas (promotor não pode ter 2 entradas abertas no mesmo dia/empresa).
-            // Consulta: Busca entrada do dia atual SEM saída correspondente (saída posterior).
-            // Garante que cada promotor tem no máximo 1 visita ativa por empresa.
+            // Entrada aberta = entrada sem saída posterior do mesmo promotor e empresa.
+            // Não limita ao dia atual para preservar atendimentos antigos/restaurados.
             var entradaAberta = await _context.Registros
                 .Where(r => r.PromotorId == promotorId
                             && r.EmpresaId == empresaId
@@ -93,7 +92,7 @@ namespace ControlePromotores.Api.Services
             // A restrição de dias bloqueia entrada; a saída deve encerrar atendimento aberto.
             await ValidarVinculoEDiasPermitidosAsync(promotor, empresaId, DayOfWeek.Sunday, "Saída", validarDiasPermitidos: false);
 
-            // Busca entrada aberta (sem saída posterior) no mesmo dia/empresa.
+            // Busca a entrada aberta mais recente do mesmo promotor e empresa.
             var entradaAberta = await _context.Registros
                 .Where(r => r.PromotorId == promotorId
                             && r.EmpresaId == empresaId
@@ -135,6 +134,7 @@ namespace ControlePromotores.Api.Services
         {
             var agora = DateTime.UtcNow;
 
+            // Reconstrói atendimentos ativos a partir do histórico persistido.
             var entradasAbertas = await _context.Registros
                 .Include(r => r.Promotor)
                 .Include(r => r.Empresa)

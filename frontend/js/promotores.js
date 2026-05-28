@@ -5,16 +5,12 @@ let empresasPromotorLista = [];
 const EMAIL_PROMOTOR_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 document.addEventListener('DOMContentLoaded', async function() {
-    // Verifica autenticação
     requireAuth();
 
-    // Carrega empresas para select
     await carregarEmpresasSelectPromotor();
 
-    // Carrega promotores
     await carregarPromotores();
 
-    // Listeners de formulário
     const formPromotor = document.getElementById('formPromotor');
     if (formPromotor) {
         formPromotor.addEventListener('submit', handleSalvarPromotor);

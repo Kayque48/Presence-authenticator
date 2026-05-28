@@ -3,6 +3,7 @@
 let registrosAbertos = [];
 
 function getArrayResponse(response) {
+    // Aceita variações de payload para manter a tela estável após recarga/restart.
     if (Array.isArray(response)) return response;
     if (Array.isArray(response?.$values)) return response.$values;
     if (Array.isArray(response?.items)) return response.items;
@@ -65,16 +66,12 @@ function formatarDuracaoMinutos(totalMinutos) {
 }
 
 document.addEventListener('DOMContentLoaded', async function() {
-    // Verifica autenticação
     requireAuth();
 
-    // Carrega promotores
     await carregarPromotoresSelect();
 
-    // Carrega registros abertos
     await carregarRegistrosAbertos();
 
-    // Listeners
     const btnEntrada = document.getElementById('btnEntrada');
     if (btnEntrada) {
         btnEntrada.addEventListener('click', handleRegistrarEntrada);
@@ -115,7 +112,6 @@ async function handleRegistrarEntrada() {
     }
 
     try {
-        // Obtém empresa do promotor
         const promoter = await getPromotor(promoterId);
         const empresaId = getEmpresaIdPromotor(promoter);
 
@@ -129,7 +125,6 @@ async function handleRegistrarEntrada() {
         alert('Entrada registrada com sucesso!');
         promoterSelect.value = '';
 
-        // Recarrega registros
         await carregarRegistrosAbertos();
     } catch (error) {
         console.error('Erro ao registrar entrada:', error);

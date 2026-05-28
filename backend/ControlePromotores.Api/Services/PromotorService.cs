@@ -139,6 +139,7 @@ namespace ControlePromotores.Api.Services
                 promotor.EmpresaExclusivaId = null;
                 if (request.EmpresaId > 0)
                 {
+                    // Ao sair de exclusivo, persiste a remoção antes de recriar o vínculo comum.
                     var vinculoExiste = await _context.PromotoresEmpresas
                         .AnyAsync(pe => pe.PromotorId == promotor.Id && pe.EmpresaId == request.EmpresaId.Value);
 

@@ -606,7 +606,7 @@ function buscarCNPJ() {
                     if (estadoEl && data.estabelecimento.uf) estadoEl.value = data.estabelecimento.uf;
                 }
             } catch (e) {
-                // ignore
+                // Mantém preenchimento manual se o provedor não enviar endereço aninhado.
             }
 
             marcarCampoValido(cnpjInput);

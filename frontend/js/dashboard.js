@@ -7,10 +7,8 @@ const graficosDashboard = {
 };
 
 document.addEventListener('DOMContentLoaded', async function() {
-    // Verifica autenticacao
     requireAuth();
 
-    // Exibe nome do usuario
     const user = getCurrentUser();
     if (user.nome) {
         const badgeUser = document.querySelector('.badge-user');
@@ -19,16 +17,13 @@ document.addEventListener('DOMContentLoaded', async function() {
         }
     }
 
-    // Carrega dados do dashboard
     await carregarDados();
 });
 
 async function carregarDados() {
     try {
-        // Carrega dados do dashboard
         const dashboard = await getDashboardHoje();
 
-        // Atualiza cards de indicadores
         atualizarIndicadores(dashboard);
 
         await carregarGraficos();
@@ -47,12 +42,12 @@ function atualizarIndicadores(dashboard) {
 
 async function carregarGraficos() {
     if (typeof Chart === 'undefined') {
-        console.warn('Chart.js nao carregado. Graficos do dashboard permaneceram desativados.');
+        console.warn('Chart.js nao carregado; graficos do dashboard nao serao renderizados nesta sessao.');
         return;
     }
 
     if (!containersGraficosEstaveis()) {
-        console.warn('Containers dos graficos sem altura fixa. Graficos do dashboard permaneceram desativados.');
+        console.warn('Containers dos graficos fora do tamanho esperado; renderizacao ignorada nesta sessao.');
         return;
     }
 

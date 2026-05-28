@@ -55,6 +55,7 @@ namespace ControlePromotores.Api.Data
 
         private static async Task SincronizarTriggersMySqlAsync(PromotoresContext context)
         {
+            // Mantém o trigger final em bancos MySQL já existentes, sem usar migrations nesta versão.
             await context.Database.ExecuteSqlRawAsync("DROP TRIGGER IF EXISTS trg_calcula_permanencia");
 
             await context.Database.ExecuteSqlRawAsync(@"

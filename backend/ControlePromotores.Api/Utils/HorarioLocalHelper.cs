@@ -1,5 +1,8 @@
 namespace ControlePromotores.Api.Utils
 {
+    /// <summary>
+    /// Centraliza conversões entre UTC do banco e horário local de São Paulo.
+    /// </summary>
     public static class HorarioLocalHelper
     {
         private static readonly TimeZoneInfo FusoHorario = ObterFusoHorario();

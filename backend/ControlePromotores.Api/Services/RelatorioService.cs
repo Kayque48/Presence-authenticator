@@ -9,7 +9,7 @@ namespace ControlePromotores.Api.Services
 {
     /// <summary>
     /// Serviço de relatórios com filtragem por período, empresa e promotor.
-    /// Suporta exportação em CSV para análise em ferramentas externas (Excel, Power BI).
+    /// Suporta exportação CSV para análise em ferramentas externas.
     /// Agregações: total de visitas, permanência média, e contagem de promotores/empresas únicos.
     /// </summary>
     public class RelatorioService
@@ -23,6 +23,7 @@ namespace ControlePromotores.Api.Services
 
         public async Task<RelatorioAgregadoResponse> GetRelatorioAgregadoAsync(FiltroRelatorioRequest filtro)
         {
+            // Filtros chegam em horário local; a consulta usa UTC como o banco.
             var dataInicioUtc = HorarioLocalHelper.ConverterLocalParaUtc(filtro.DataInicio);
             var dataFimUtc = HorarioLocalHelper.ConverterLocalParaUtc(filtro.DataFim);
 
@@ -103,10 +104,8 @@ namespace ControlePromotores.Api.Services
         {
             var sb = new StringBuilder();
 
-            // Cabeçalho
             sb.AppendLine("Id,Promotor,Empresa,Entrada,Saída,Duração (minutos)");
 
-            // Dados
             if (relatorio.Registros != null)
             {
                 foreach (var registro in relatorio.Registros)
@@ -117,7 +116,6 @@ namespace ControlePromotores.Api.Services
                 }
             }
 
-            // Resumo
             sb.AppendLine();
             sb.AppendLine("Resumo");
             sb.AppendLine($"Total de Registros,{relatorio.TotalRegistros}");
@@ -133,6 +131,7 @@ namespace ControlePromotores.Api.Services
             if (entradas.Count == 0)
                 return new Dictionary<int, Registro>();
 
+            // Pareia cada entrada com a primeira saída posterior ainda não usada.
             var dataInicial = entradas.Min(r => r.DataHora);
             var promotorIds = entradas.Select(r => r.PromotorId).Distinct().ToList();
             var empresaIds = entradas.Select(r => r.EmpresaId).Distinct().ToList();
