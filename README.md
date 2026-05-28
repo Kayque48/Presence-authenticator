@@ -1,226 +1,237 @@
-# ControlePromotores.Api
+> [English version](README_EN.md)
 
-> 🇺🇸 [English Version](README_EN.md)
+# Controle de Promotores
 
-API REST desenvolvida em **ASP.NET Core (.NET 10)** para controle de acesso de promotores em empresas. Permite registrar entrada e saída de promotores, gerenciar empresas e promotores, e autenticar usuários via **JWT**.
+Sistema acadêmico para gerenciamento de acesso e permanência de promotores em empresas, desenvolvido como Trabalho de Conclusão de Curso em Análise e Desenvolvimento de Sistemas.
 
----
+O projeto demonstra integração entre frontend web, API REST em ASP.NET Core, banco relacional MySQL, autenticação JWT, relatórios, exportação CSV, dashboard com gráficos e testes automatizados.
 
 ## Objetivo
 
-O ControlePromotores.Api tem como objetivo fornecer uma solução centralizada para o controle de acesso e monitoramento de promotores vinculados a empresas. O sistema permite registrar e validar o cadastro de empresas e promotores, controlar as movimentações de entrada e saída com rastreabilidade completa, e garantir que apenas promotores autorizados realizem registros nos dias permitidos.
-Por meio de autenticação segura com JWT e controle de perfis de acesso, o sistema assegura que cada usuário opere apenas dentro das funcionalidades permitidas ao seu nível de permissão. Além disso, disponibiliza um dashboard com informações consolidadas sobre a presença e o histórico de movimentações dos promotores, oferecendo uma visão gerencial em tempo real para os administradores.
-A solução foi desenvolvida com foco em integridade dos dados, segurança das informações e escalabilidade, utilizando tecnologias modernas como ASP.NET Core, Entity Framework Core e MySQL, sendo capaz de atender empresas de diferentes portes que necessitem de controle eficiente sobre a atuação de seus promotores em campo.
+Centralizar o controle operacional de promotores, permitindo:
 
+- cadastro de empresas e promotores;
+- vínculo entre promotores e empresas;
+- distinção entre promotor comum e promotor exclusivo;
+- registro de entrada e saída;
+- reconstrução de atendimentos ativos após reinício do backend;
+- cálculo de permanência;
+- consulta de dashboard, histórico e relatórios;
+- exportação CSV para análise externa.
 
-## Tecnologias
+## Stack Tecnológico
 
-| Pacote | Versão |
-|--------|--------|
-| .NET | 10.0 |
-| Entity Framework Core | 10.0.3 |
-| Pomelo EF Core MySQL | 9.0.0 |
-| ASP.NET Authentication JwtBearer | 10.0.3 |
-| System.IdentityModel.Tokens.Jwt | 8.16.0 |
-| BCrypt.Net-Next | 4.1.0 |
+| Camada | Tecnologia |
+| --- | --- |
+| Backend | ASP.NET Core (C#) |
+| Banco de dados | MySQL com SQL oficial |
+| Frontend | HTML5, CSS3 e JavaScript vanilla |
+| Autenticação | JWT Bearer Token |
+| ORM | Entity Framework Core |
+| Segurança de senha | BCrypt |
+| Testes | xUnit |
 
----
+## Estrutura Do Projeto
 
-## Estrutura do Projeto
-
+```text
+PromoterAccessControl/
+├── backend/
+│   ├── ControlePromotores.Api/
+│   │   ├── Controllers/
+│   │   ├── Services/
+│   │   ├── Models/
+│   │   ├── DTOs/
+│   │   ├── BD/
+│   │   ├── Data/
+│   │   └── Utils/
+│   └── ControlePromotores.Api.Tests/
+├── frontend/
+│   ├── css/
+│   ├── img/
+│   ├── js/
+│   └── *.html
+├── database/
+│   └── PromoterAccessControlDB.sql
+└── docs/
 ```
-ControlePromotores.Api/
-├── BD/
-│   └── PromotoresContext.cs       # DbContext e configuração dos relacionamentos
-├── Controllers/
-│   ├── ControladorAuticacao.cs    # Autenticação e geração de token JWT
-│   ├── ControladorPromotores.cs   # CRUD de promotores
-│   └── ControladorRegistros.cs    # Registro de entrada e saída
-├── Models/
-│   ├── Empresa.cs                 # Entidade Empresa
-│   ├── Promotor.cs                # Entidade Promotor
-│   ├── RegistroAcesso.cs          # Entidade de registro de ponto
-│   ├── Usuario.cs                 # Entidade de usuário do sistema
-│   └── LoginModel.cs              # DTO de login
-├── Services/
-│   └── TokenService.cs            # Geração de token JWT
-├── appsettings.json
-└── Program.cs
-```
 
----
+O arquivo `database/PromoterAccessControlDB.sql` é a base oficial do banco MySQL. Migrations do Entity Framework foram avaliadas e ficaram como melhoria futura, não como fonte oficial nesta versão.
 
-## Entidades e Relacionamentos
-
-```
-Empresa (1) ──── (N) Promotor (1) ──── (N) RegistroAcesso
-```
-
-- Uma **Empresa** possui vários **Promotores**
-- Um **Promotor** possui vários **RegistrosAcesso**
-- **Usuario** é independente — representa quem opera o sistema
-
----
-
-## Endpoints
+## Funcionalidades Implementadas
 
 ### Autenticação
 
-| Método | Rota | Descrição |
-|--------|------|-----------|
-| `POST` | `/api/auth/login` | Realiza login e retorna o token JWT |
+- Login com usuário e senha.
+- Geração e validação de JWT.
+- Controle de acesso por perfil.
+- Senhas armazenadas com hash BCrypt.
 
-**Body:**
-```json
-{
-  "login": "admin",
-  "senha": "senha123"
-}
+### Empresas E Promotores
+
+- CRUD de empresas.
+- CRUD de promotores.
+- Validações de CPF, CNPJ, e-mail e vínculos.
+- Suporte a promotor comum e promotor exclusivo.
+- Controle de dias permitidos para entrada.
+
+### Registro De Ponto
+
+- Entrada validada por vínculo, empresa ativa, promotor ativo e dia permitido.
+- Saída sem validação de dia permitido, para permitir encerramento de atendimento já aberto.
+- Atendimento ativo identificado por entrada sem saída posterior do mesmo promotor e empresa.
+- Lista de promotores em atendimento reconstruída a partir do banco ao abrir ou recarregar a tela.
+- Datas salvas em UTC no banco.
+- Horários exibidos em horário local na interface, relatórios e exportação.
+
+### Dashboard, Relatórios E Exportação
+
+- Dashboard com indicadores e gráficos.
+- Relatórios por período, empresa e promotor.
+- Histórico com entrada, saída, duração e indicação de dia correto.
+- Exportação CSV com entrada, saída e duração.
+- Nome de arquivo CSV com período e filtros quando aplicável.
+
+## Como Executar
+
+### Pré-requisitos
+
+- .NET SDK compatível com o projeto.
+- MySQL Server.
+- Servidor HTTP local para o frontend, como Live Server, `http-server` ou `python -m http.server`.
+
+### Banco De Dados
+
+Execute o SQL oficial no MySQL:
+
+```bash
+mysql -u root -p < database/PromoterAccessControlDB.sql
 ```
 
-**Resposta:**
-```json
-{
-  "token": "eyJhbGciOiJIUzI1NiIs..."
-}
-```
-
----
-
-### Promotores `🔒 Requer autenticação`
-
-| Método | Rota | Descrição |
-|--------|------|-----------|
-| `GET` | `/api/promotores` | Lista todos os promotores |
-| `GET` | `/api/promotores?empresaId=1` | Lista promotores filtrados por empresa |
-| `POST` | `/api/promotores` | Cria um novo promotor |
-
----
-
-### Registros de Acesso `🔒 Requer autenticação`
-
-| Método | Rota | Descrição |
-|--------|------|-----------|
-| `POST` | `/api/registros/entrada` | Registra entrada de um promotor |
-| `PUT` | `/api/registros/saida/{id}` | Registra saída e calcula tempo de permanência |
-| `GET` | `/api/registros/promotor/{promotorId}` | Lista registros de um promotor |
-
----
-
-## Configuração
-
-### appsettings.json
-
-Adicione a string de conexão com o banco e o segredo JWT:
+Configure dados locais em `backend/ControlePromotores.Api/appsettings.Development.json`. Esse arquivo é local e não deve versionar segredos reais:
 
 ```json
 {
+  "UseSqlite": false,
   "ConnectionStrings": {
-    "DefaultConnection": "Server=localhost;Database=controle_promotores;User=root;Password=suasenha;"
+    "MySqlConnection": "Server=localhost;Port=3306;Database=promoter_checkin;User Id=root;Password=sua_senha;"
   },
   "Jwt": {
-    "Secret": "sua_chave_secreta_aqui_minimo_32_caracteres"
-  },
-  "Logging": {
-    "LogLevel": {
-      "Default": "Information",
-      "Microsoft.AspNetCore": "Warning"
-    }
-  },
-  "AllowedHosts": "*"
+    "Key": "sua-chave-secreta-minimo-32-caracteres",
+    "Issuer": "ControlePromotoresAPI",
+    "Audience": "ControlePromotoresClient",
+    "ExpirationMinutes": 1440
+  }
 }
 ```
 
----
+### Backend
 
-### Program.cs
-
-O `Program.cs` precisa ser configurado com os serviços necessários:
-
-```csharp
-var builder = WebApplication.CreateBuilder(args);
-
-builder.Services.AddControllers();
-builder.Services.AddScoped<TokenService>();
-
-// Entity Framework + MySQL
-builder.Services.AddDbContext<PromotoresContext>(options =>
-    options.UseMySql(
-        builder.Configuration.GetConnectionString("DefaultConnection"),
-        ServerVersion.AutoDetect(builder.Configuration.GetConnectionString("DefaultConnection"))
-    ));
-
-// JWT
-var key = Encoding.ASCII.GetBytes(builder.Configuration["Jwt:Secret"]);
-builder.Services.AddAuthentication(x =>
-{
-    x.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
-    x.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
-}).AddJwtBearer(x =>
-{
-    x.RequireHttpsMetadata = false;
-    x.SaveToken = true;
-    x.TokenValidationParameters = new TokenValidationParameters
-    {
-        ValidateIssuerSigningKey = true,
-        IssuerSigningKey = new SymmetricSecurityKey(key),
-        ValidateIssuer = false,
-        ValidateAudience = false
-    };
-});
-
-var app = builder.Build();
-
-app.UseAuthentication();
-app.UseAuthorization();
-app.MapControllers();
-
-app.Run();
-```
-
----
-
-## Como Rodar
-
-**1. Clone o repositório**
 ```bash
-git clone https://github.com/seu-usuario/ControlePromotores.Api.git
-cd ControlePromotores.Api
-```
-
-**2. Configure o banco de dados** no `appsettings.json` conforme mostrado acima.
-
-**3. Execute as migrations**
-```bash
-dotnet ef migrations add InitialCreate
-dotnet ef database update
-```
-
-**4. Rode a aplicação**
-```bash
+cd backend/ControlePromotores.Api
+dotnet restore
 dotnet run
 ```
 
-A API estará disponível em:
-- HTTP: `http://localhost:5297`
-- HTTPS: `https://localhost:7272`
+Endereços locais usuais:
 
----
+- API HTTP: `http://localhost:5297`
+- Swagger: `http://localhost:5297/swagger`
 
-## Problemas Conhecidos
+### Frontend
 
-> O projeto ainda contém bugs que impedem a compilação. Antes de rodar, corrija os seguintes pontos:
+```bash
+cd frontend
+python -m http.server 8000
+```
 
-- `[httpGet]` → `[HttpGet]` em `ControladorPromotores.cs`
-- Bloco de código solto fora de método em `ControladorAuticacao.cs`
-- `[required]` → `[Required]` em `LoginModel.cs`
-- `System.componentModel` → `System.ComponentModel` em `Promotor.cs`
-- `AppDbContext` → `PromotoresContext` em `ControladorRegistros.cs`
-- Query com `.include` e `.Asqueryable()` fora de contexto em `ControladorPromotores.cs`
-- `Program.cs` não registra nenhum serviço — ver seção de configuração acima
+Depois acesse `http://localhost:8000`.
 
----
+## Testes E Build
 
-## Licença
+Validação final da branch:
 
-Este projeto está sob a licença MIT.
+- `dotnet test` aprovado com 14 testes.
+- `dotnet build` aprovado com 0 warnings e 0 erros.
+- Ultimate Demo aprovada no fluxo principal.
+
+Comandos recomendados:
+
+```bash
+dotnet test backend/ControlePromotores.Api.Tests/ControlePromotores.Api.Tests.csproj --no-restore
+dotnet build backend/ControlePromotores.Api/ControlePromotores.Api.sln --no-restore
+```
+
+Os testes automatizados usam xUnit e cobrem regras centrais de empresas, dias permitidos, registro de entrada/saída, atendimento restaurado e relatórios.
+
+## Fluxo Principal Validado
+
+1. Login.
+2. Cadastro de empresa.
+3. Cadastro de promotor.
+4. Vínculo do promotor à empresa.
+5. Registro de entrada.
+6. Visualização de promotores em atendimento.
+7. Reinício do backend mantendo atendimento ativo.
+8. Registro de saída.
+9. Consulta de dashboard com gráficos.
+10. Consulta de histórico e relatórios.
+11. Exportação CSV.
+
+## Status Final
+
+Versão tecnicamente pronta para apresentação e merge, com o código congelado salvo bug crítico.
+
+Implementado e validado:
+
+- ASP.NET Core com arquitetura em camadas.
+- MySQL usando SQL oficial.
+- Frontend HTML/CSS/JS.
+- JWT e BCrypt.
+- Dashboard com gráficos.
+- Relatórios e CSV.
+- Regras de promotor comum/exclusivo.
+- Horário UTC no banco e horário local na interface.
+- Testes xUnit com 14 testes passando.
+
+Melhorias futuras:
+
+- adoção formal de migrations;
+- pipeline de CI;
+- testes E2E de navegador;
+- tratamento profissional de segredos;
+- revisão de CORS e endurecimento para produção;
+- refatorações estruturais fora do escopo do TCC.
+
+## Segurança E LGPD
+
+O projeto possui autenticação JWT, hash de senha com BCrypt e validações de entrada. Por ser um TCC, não deve ser apresentado como solução corporativa finalizada em compliance LGPD.
+
+Dados pessoais tratados:
+
+- nome;
+- CPF;
+- telefone;
+- e-mail;
+- vínculo com empresa;
+- registros de entrada e saída.
+
+Em produção, seriam necessários retenção formal de dados, controle mais rígido de exportação, mascaramento consistente, gestão de segredos e governança de acesso.
+
+## Documentação Adicional
+
+- [Visão Geral](docs/visao-geral.md)
+- [Arquitetura](docs/arquitetura.md)
+- [Fluxo Funcional](docs/fluxo-funcional.md)
+- [Decisões Técnicas](docs/decisoes-tecnicas.md)
+- [Manual de Reteste](docs/manual-de-reteste.md)
+- [Roteiro de Apresentação](docs/roteiro-de-apresentacao.md)
+- [Segurança e LGPD](docs/seguranca-e-lgpd.md)
+- [Pendências Técnicas](docs/pendencias-tecnicas.md)
+
+## Equipe
+
+- Camila: desenvolvimento backend
+- Kayque: banco de dados
+- Mateus: desenvolvimento frontend
+
+TCC em Análise e Desenvolvimento de Sistemas.

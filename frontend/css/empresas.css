@@ -1,0 +1,101 @@
+.table-responsive {
+    border-radius: 1.2rem;
+    overflow: hidden;
+}
+
+.table {
+    margin-bottom: 0;
+    color: #e9f2ff;
+}
+
+.table thead th {
+    background: rgba(92, 140, 255, 0.12);
+    border-color: rgba(255, 255, 255, 0.08);
+    color: #ffffff;
+    font-weight: 600;
+    padding: 1rem;
+    border: none;
+}
+
+.table tbody tr {
+    border-color: rgba(255, 255, 255, 0.06);
+    transition: all 0.2s ease;
+}
+
+.table tbody tr:hover {
+    background: rgba(92, 140, 255, 0.08);
+}
+
+.table tbody td {
+    padding: 0.95rem 1rem;
+    color: #d5eaff;
+    border-color: rgba(255, 255, 255, 0.06);
+    vertical-align: middle;
+}
+
+.table tbody tr td:first-child {
+    color: #ffffff;
+    font-weight: 500;
+}
+
+.card-title {
+    color: #ffffff;
+    font-weight: 700;
+    margin-bottom: 1.5rem;
+}
+
+.card-body h5 {
+    color: #ffffff;
+}
+
+form label {
+    color: #e9f2ff;
+    margin-bottom: 0.5rem;
+}
+
+.btn-action {
+    padding: 0.35rem 0.75rem;
+    font-size: 0.85rem;
+    border-radius: 0.6rem;
+}
+
+.btn-edit {
+    background: rgba(92, 140, 255, 0.16);
+    color: #dbeafe;
+    border: 1px solid rgba(92, 140, 255, 0.42);
+    border-radius: 0.7rem;
+    font-weight: 600;
+}
+
+.btn-edit:hover,
+.btn-edit:focus {
+    background: rgba(92, 140, 255, 0.28);
+    color: #ffffff;
+    border-color: rgba(143, 183, 255, 0.72);
+}
+
+.btn-delete {
+    background: rgba(239, 68, 68, 0.16);
+    color: #fecaca;
+    border: 1px solid rgba(239, 68, 68, 0.38);
+    border-radius: 0.7rem;
+    font-weight: 600;
+}
+
+.btn-delete:hover,
+.btn-delete:focus {
+    background: rgba(239, 68, 68, 0.28);
+    color: #ffffff;
+    border-color: rgba(252, 165, 165, 0.72);
+}
+
+@media (max-width: 768px) {
+    .table {
+        font-size: 0.9rem;
+    }
+
+    .table thead th,
+    .table tbody td {
+        padding: 0.75rem 0.5rem;
+    }
+}
